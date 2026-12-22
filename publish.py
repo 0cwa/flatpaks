@@ -127,8 +127,9 @@ def describe(app, labels):
     component = ET.fromstring(text)
     component = component if component.tag == "component" else component.find("component")
     plain = lambda tag: next((e.text for e in component.findall(tag) if len(e.attrib) == 0), "") or ""
-    return {"id": app["id"], "source": app["source"], "name": plain("name") or app["id"], "summary": plain("summary"),
-            "arches": app["arches"]}
+    # apps.json names an app whose package has no store description.
+    return {"id": app["id"], "source": app["source"], "name": plain("name") or app.get("name", app["id"]),
+            "summary": plain("summary") or app.get("summary", ""), "arches": app["arches"]}
 
 
 def main():
