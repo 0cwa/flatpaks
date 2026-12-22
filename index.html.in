@@ -3,153 +3,172 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Packaging apps as flatpaks which weren't before.">
-<title>0cwa's Flatpaks</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 10l13-7 13 7-13 7z' fill='%23ffb27a'/><path d='M3 10l13 7v13L3 23z' fill='%23f0682f'/><path d='M29 10l-13 7v13l13-7z' fill='%23b8431a'/></svg>">
+<title>Kaia's Flatpaks</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%233a0f22' d='M0 0h8v8H0z'/><path fill='%23f3c91d' d='M4 0l4 4-4 4-4-4z'/><path fill='%23d8456b' d='M4 1.5L6.5 4 4 6.5 1.5 4z'/><path fill='%230f7f7a' d='M4 3l1 1-1 1-1-1z'/></svg>">
+<link rel="preload" href="assets/kumar-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face { font-family: Familjen; src: url(assets/familjen-grotesk.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: Kumar; src: url(assets/kumar-one.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Mukta; src: url(assets/mukta.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 :root {
   color-scheme: light dark;
-  --wall: light-dark(#e9ecf2, #14161d);
-  --plank: light-dark(#fbfcfe, #282c38);
-  --edge: light-dark(#c3cad7, #444a5b);
-  --ink: light-dark(#151824, #f0f1f6);
-  --quiet: light-dark(#505868, #a9afbf);
-  --shade: light-dark(#2c365050, #000000b0);
+  --cloth: light-dark(#fff3e6, #1c0711);
+  --ink: light-dark(#2a0716, #ffe9e0);
+  --strip: 6rem;
+  --quiet: light-dark(#6d4552, #cfa9b2);
 }
 * { box-sizing: border-box; }
-html { background: var(--wall); }
-body { margin: 0 auto; max-width: 82rem; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; color: var(--ink); font: 1.0625rem/1.5 Familjen, system-ui, sans-serif; overflow-x: clip; }
-a { color: inherit; text-underline-offset: .2em; }
+html { background: var(--cloth); }
+body { margin: 0; padding: clamp(1.25rem, 3.2vh, 2.5rem) clamp(1.25rem, 3.5vw, 4rem) 1.25rem calc(var(--strip) + clamp(1.25rem, 3.5vw, 4rem)); min-height: 100vh; color: var(--ink);
+  background: url(assets/band-side.svg) 0 0 / var(--strip) auto repeat-y; font: 500 1rem/1.4 Mukta, system-ui, sans-serif; }
+a { color: inherit; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
-:focus-visible { outline: 3px solid light-dark(#2f5fe0, #9bb8ff); outline-offset: 4px; border-radius: .25rem; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .button { font-family: Kumar, Georgia, serif; font-weight: 400; }
+h1, h2, h3 { line-height: 1.05; letter-spacing: -.03em; }
+header, main, footer { max-width: 92rem; margin-inline: auto; }
 
-header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0 1rem; padding: clamp(1.5rem, 4vw, 3rem) 0 0; }
-h1 { margin: 0; font-size: clamp(3rem, 11.5vw, 9.25rem); line-height: .86; letter-spacing: -.055em; font-weight: 700; }
-header p { grid-column: 1 / -1; margin: 1.25rem 0 0; font-size: clamp(1.2rem, 2.4vw, 1.65rem); line-height: 1.3; color: var(--quiet); text-wrap: balance; }
-.theme { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--plank); }
+header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 2.5rem; }
+h1 { font-size: clamp(2.3rem, 5vw, 4.5rem); }
+header p { margin-top: .3rem; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .8rem; margin-top: .25rem; font-size: .9rem; white-space: nowrap; }
+.do span:has(> a) { display: flex; flex-wrap: wrap; gap: 0 .8rem; }
+.do a, .do button { min-height: 2.25rem; display: inline-flex; align-items: center; text-decoration: underline dashed 1.5px; text-underline-offset: .3em; }
+.do :is(a, button):hover { text-decoration-style: solid; }
+.do .button { padding: .3rem 1rem 0; background: var(--ink); color: var(--cloth); font-size: 1rem; text-decoration: none; outline: 2px dashed var(--cloth); outline-offset: -5px; }
+.do .button:hover { outline-style: solid; }
+.do .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* The label and "Copied" share one place, so the button keeps its width. */
+[data-copy] { display: inline-grid !important; justify-items: start; align-content: center; }
+[data-copy] > * { grid-area: 1 / 1; }
+[data-copy] > :last-child, .copied > :first-child { visibility: hidden; }
+.copied > :last-child { visibility: visible; }
+.add { display: flex; align-items: center; gap: .25rem 1.25rem; white-space: nowrap; }
+.add .button { padding: .7rem 1.3rem .4rem; background: var(--ink); color: var(--cloth); font-size: 1.15rem; line-height: 1.5; text-decoration: none; outline: 2px dashed var(--cloth); outline-offset: -5px; }
+.add .button:hover { outline-style: solid; }
+.add .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.add [data-copy] { min-height: 2.5rem; text-decoration: underline dashed 1.5px; text-underline-offset: .3em; }
+.theme { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; }
 .theme svg { width: 1.3rem; }
 
-.shelves { display: flex; flex-wrap: wrap; gap: 0 2.5rem; }
-.shelf { flex: 1 1 100%; min-width: 0; margin-top: clamp(3rem, 6vw, 5rem); }
-.shelf.short { flex: 1 1 20rem; }
-.shelf h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.1; letter-spacing: -.025em; }
-.shelf ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 2.5rem; }
-.shelf li { flex: 1 1 17.5rem; min-width: 0; display: flex; flex-direction: column; }
-/* Five boxes stand as three and two, not four and one. */
-.shelf li:first-child:nth-last-child(5), .shelf li:first-child:nth-last-child(5) ~ li { flex-basis: 19rem; }
-.about { flex: 1; display: flex; flex-direction: column; padding: 1.25rem .5rem 0 .25rem; }
+main { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: clamp(1.25rem, 3.2vh, 2.25rem) clamp(2rem, 4.5vw, 5rem); margin-top: clamp(1.25rem, 3.4vh, 2.5rem); }
+.group3 { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; }
+/* A trim of small patches runs from each heading to the end of its column. */
+h2 { display: flex; align-items: baseline; font-size: 1.5rem; }
+h2::after { content: ""; flex: 1; align-self: center; height: 1rem; margin-left: 1rem; background: url(assets/band-line.svg) 0 50% / 4.8rem 1rem round no-repeat; }
+.group1 h2 { font-size: 2.25rem; }
+small { font: 500 1rem/1.2 Mukta, system-ui, sans-serif; letter-spacing: 0; color: var(--quiet); margin-left: .5em; display: inline-block; }
+.group1 h2 small { font-size: 1.15rem; }
+ul { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: clamp(.8rem, 2vh, 1.4rem) clamp(1.25rem, 2.2vw, 2.5rem); }
+.group1 ul, .group2 ul { grid-template-columns: 1fr 1fr; }
+.group3 ul { flex: 1; align-content: space-between; }
+li { display: grid; align-items: center; gap: .2rem 1.1rem; min-width: 0; }
+li p { color: var(--quiet); line-height: 1.3; margin-top: .15rem; text-wrap: balance; }
+.block { display: block; width: 100%; height: auto; }
+.stitch { fill: none; stroke-width: 2.5; stroke-dasharray: 9 6; }
+.large { align-content: start; }
+.large .block { width: min(100%, 35vh); min-width: 13rem; margin-bottom: .6rem; }
+.large h3 { font-size: 1.9rem; }
+.medium { grid-template-columns: clamp(7rem, 15vh, 10rem) minmax(0, 1fr); }
+.medium h3 { font-size: 1.6rem; }
+.group2 .medium { grid-template-columns: clamp(6rem, 12.5vh, 8rem) minmax(0, 1fr); column-gap: .9rem; align-items: start; }
+.group2 .medium h3 { font-size: 1.35rem; }
+.small { grid-template-columns: clamp(5.25rem, 10.5vh, 7.5rem) minmax(0, 1fr); }
+.small h3 { font-size: 1.25rem; }
+footer { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: clamp(1.25rem, 3vh, 2rem); font-size: .9375rem; color: var(--quiet); }
 
-/* Each app stands on its own piece of plank; pieces in a row join up. */
-.scene { --w: 9.5rem; --h: 10.5rem; --d: 5rem; position: relative; height: 18rem; perspective: 60rem; perspective-origin: 50% 20%;
-  background: linear-gradient(var(--plank), var(--plank)) bottom / 100% 4rem no-repeat; border-bottom: .85rem solid var(--edge); }
-li:first-child .scene { border-radius: 0 0 0 .5rem; }
-li:last-child .scene { border-radius: 0 0 .5rem 0; }
-li:only-child .scene { border-radius: 0 0 .5rem .5rem; }
-li:nth-child(4n + 2) .scene { --w: 10.5rem; --h: 9rem; --d: 5.5rem; }
-li:nth-child(4n + 3) .scene { --w: 8rem; --h: 11.5rem; --d: 5.5rem; }
-li:nth-child(4n + 4) .scene { --w: 11rem; --h: 8.75rem; --d: 6rem; }
-.first .scene { height: 22rem; }
-.first li:nth-child(odd) .scene { --w: 14.5rem; --h: 14rem; --d: 7rem; }
-.first li:nth-child(even) .scene { --w: 13rem; --h: 12.5rem; --d: 7.5rem; }
-
-.box { position: absolute; bottom: 1.6rem; left: calc(50% - var(--w) / 2 - var(--d) / 4); width: var(--w); height: var(--h);
-  transform-style: preserve-3d; transform-origin: 50% 100%; transform: rotateX(-14deg) rotateY(-32deg); transition: transform .9s cubic-bezier(.3, 1.35, .5, 1); }
-li:hover .box, li:focus-within .box { transform: translateY(-.6rem) rotateX(-10deg) rotateY(-14deg); }
-.box > * { position: absolute; outline: 1px solid transparent; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
-.front { inset: 0; display: grid; place-items: center; background: oklch(.74 var(--c) var(--hue)); }
-.side { left: 100%; top: 0; width: var(--d); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: oklch(.54 var(--c) var(--hue)); }
-.top { bottom: 100%; left: 0; width: 100%; height: var(--d); transform-origin: 50% 100%; transform: rotateX(90deg); background: oklch(.86 calc(var(--c) * .7) var(--hue)); }
-.shadow { left: 0; top: 100%; width: 104%; height: var(--d); transform-origin: 50% 0; transform: rotateX(-90deg) translate(-9%, 4%); background: var(--shade); filter: blur(.7rem); }
-.front img { width: 58%; aspect-ratio: 1; object-fit: contain; margin-top: 1.1rem; scale: var(--zoom); filter: drop-shadow(0 .15rem .3rem #0004); }
-/* Packing tape, over the top and down the front. */
-.front::before, .top::before { content: ""; position: absolute; left: 50%; translate: -50%; width: 2.1rem; background: #ffffff59; }
-.top::before { inset-block: 0; }
-.front::before { top: 0; height: 1.5rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 83% 82%, 66% 100%, 50% 82%, 33% 100%, 17% 82%, 0 100%); }
-.side svg { position: absolute; right: .7rem; bottom: .7rem; width: 1.9rem; fill: none; stroke: #ffffffb0; stroke-width: 2.4; }
-
-/* A flat pack, before it is put together. */
-.flat .box { transform: translateY(1rem) scale(.8); }
-.flat .side, .flat .top { transform: none; }
-.flat .shadow { opacity: 0; }
-
-h3 { margin: 0; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.025em; }
-.first h3 { font-size: clamp(1.75rem, 3vw, 2.4rem); }
-.tag { display: inline-block; vertical-align: .22em; margin-left: .35rem; padding: .05rem .55rem; border-radius: 1rem; background: var(--ink); color: var(--wall); font-size: .875rem; line-height: 1.5; font-weight: 500; letter-spacing: 0; }
-.about p { margin: .35rem 0 0; color: var(--quiet); text-wrap: pretty; max-width: 32rem; }
-.do { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .95rem; margin-top: auto; padding-top: .9rem; }
-.do a, .do button { min-height: 2.75rem; display: inline-flex; align-items: center; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
-.do .install { padding: 0 1.2rem; border-radius: 2rem; background: var(--ink); color: var(--wall); font-weight: 600; text-decoration: none; }
-.do .install:hover { background: light-dark(#2f5fe0, #b9ccff); }
-
-.whole { margin-top: clamp(4rem, 9vw, 7rem); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 3rem; align-items: start; }
-.whole h2 { margin: 0; font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.05; letter-spacing: -.035em; }
-.whole p { margin: .8rem 0 0; color: var(--quiet); max-width: 30rem; }
-.command { padding: 1.25rem 1.4rem .6rem; border-radius: .5rem; background: light-dark(#151824, #0a0b0f); color: #eef0f6; }
-code { font: .875rem/1.6 ui-monospace, monospace; overflow-wrap: anywhere; }
-code span { display: block; padding-left: 1.5em; text-indent: -1.5em; }
-code span + span { margin-top: .6rem; }
-.command button { min-height: 2.75rem; text-decoration: underline; text-underline-offset: .25em; }
-footer { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 4rem; color: var(--quiet); }
-@media (max-width: 34rem) {
-  .first .scene { height: 19rem; }
-  .first li:nth-child(n) .scene { --w: 11.5rem; --h: 11rem; --d: 6rem; }
+@media (max-width: 86rem) {
+  .group2 .medium { grid-template-columns: 5.5rem minmax(0, 1fr); column-gap: .8rem; }
 }
-@media (prefers-reduced-motion: reduce) { .box, .box > * { transition: none; } }
+@media (max-width: 80rem) {
+  .add { display: grid; grid-template-columns: auto auto; }
+  .add .theme { grid-area: 1 / 2; }
+  .add [data-copy] { grid-column: 1 / -1; }
+  li:nth-child(n) { align-items: start; }
+  .group2 ul { grid-template-columns: minmax(0, 1fr); }
+  .group2 .medium, .group3 .medium, .group3 .small { grid-template-columns: 6.5rem minmax(0, 1fr); column-gap: 1rem; }
+  .group2 h3, .group3 .medium h3, .group3 .small h3 { font-size: 1.4rem; }
+}
+/* Below this the two columns no longer fit side by side, so the groups go under each other. */
+@media (max-width: 66rem) {
+  main { display: block; }
+  section + section { margin-top: 2rem; }
+  .group2 ul, .group3 ul { grid-template-columns: 1fr 1fr; }
+  .large { grid-template-columns: minmax(0, 12rem) minmax(12.5rem, 1fr); }
+  .large .block { width: 100%; min-width: 0; margin: 0; }
+}
+@media (max-width: 54rem) {
+  :root { --strip: 3.5rem; }
+  .large { grid-template-columns: minmax(0, 1fr); }
+  .large .block { max-width: 20rem; margin-bottom: .4rem; }
+}
+/* Phones: the strip lies along the top, and every app is a row. */
+@media (max-width: 47rem) {
+  :root { --strip: 3rem; }
+  body { padding: calc(var(--strip) + 1.25rem) 1.25rem 1.5rem; background: url(assets/band-top.svg) 0 0 / auto var(--strip) repeat-x; }
+  header { grid-template-columns: minmax(0, 1fr); gap: .9rem; position: relative; }
+  h1 { padding-right: 3rem; }
+  .add { display: flex; flex-wrap: wrap; }
+  .theme { position: absolute; top: -.25rem; right: -.7rem; }
+  ul { gap: 1.4rem 1.25rem; }
+  .group2 ul, .group3 ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 32rem) {
+  .group1 ul { grid-template-columns: minmax(0, 1fr); }
+  .large { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); }
+  .large .block { margin: 0; }
+  .large h3 { font-size: 1.7rem; }
+}
+@media (max-width: 24rem) {
+  section h2::after { content: none; }
+  .large { grid-template-columns: minmax(0, 6rem) minmax(0, 1fr); }
+  .group2 .medium, .group3 .medium, .group3 .small { grid-template-columns: 5rem minmax(0, 1fr); }
+  .group2 h3, .group3 .medium h3, .group3 .small h3 { font-size: 1.25rem; }
+}
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
+<noscript><style>button, [data-copy] { display: none !important; }</style></noscript>
 <script>
 const root = document.documentElement;
-const dark = matchMedia("(prefers-color-scheme: dark)");
 try { root.style.colorScheme = localStorage.theme ?? ""; } catch {}
 </script>
 <header>
-<h1>0cwa's Flatpaks</h1>
-<button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+<div>
+<h1>Kaia's Flatpaks</h1>
 <p>Packaging apps as flatpaks which weren't before.</p>
+</div>
+<div class="add">
+<a class="button" href="0cwa.flatpakrepo">Add repository</a>
+<button type="button" aria-label="Copy repository command" data-copy="flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo"><span>Copy repository command</span><span></span></button>
+<button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M21 3v18H3z" fill="currentColor"/></svg></button>
+</div>
 </header>
 <main>
-<div class="shelves">
-@APPS@</div>
-<section class="whole">
-<div>
-<h2>Add the whole repository</h2>
-<p>Installing an app here also adds this repository, so the app updates along with your other Flatpaks. To add it without installing an app, run this.</p>
-</div>
-<div class="command"><code id="add"><span>flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo</span>
-<span>flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo</span></code>
-<button type="button" data-from="add">Copy</button></div>
-</section>
-</main>
-<footer><a href="https://github.com/0cwa/flatpaks">How this repository works</a> <a href="https://github.com/0cwa/flatpaks/issues">Report a problem</a></footer>
+@APPS@</main>
+<footer><span>Installing an app also adds this repository, so the app gets updates.</span> <a href="https://github.com/0cwa/flatpaks">How this repository works</a> <a href="https://github.com/0cwa/flatpaks/issues">Report a problem</a></footer>
+<div class="said" role="status"></div>
 <script>
 document.querySelector(".theme").addEventListener("click", () => {
-  const next = (root.style.colorScheme || (dark.matches ? "dark" : "light")) === "dark" ? "light" : "dark";
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  const next = (root.style.colorScheme || dark) === "dark" ? "light" : "dark";
   root.style.colorScheme = next;
   try { localStorage.theme = next; } catch {}
 });
-for (const button of document.querySelectorAll("[data-copy], [data-from]")) {
-  const label = button.textContent;
+const said = document.querySelector(".said");
+for (const button of document.querySelectorAll("[data-copy]")) {
+  let timer;
   button.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy ?? document.getElementById(button.dataset.from).textContent);
-      button.textContent = "Copied";
-    } catch {
-      button.textContent = "Copying failed";
+    let result = "Copied";
+    try { await navigator.clipboard.writeText(button.dataset.copy); } catch {
+      result = "Copying failed";
+      prompt("Copy this command:", button.dataset.copy.replaceAll("\n", " && "));
     }
-    setTimeout(() => { button.textContent = label; }, 2000);
+    button.lastElementChild.textContent = said.textContent = result;
+    button.classList.add("copied");
+    clearTimeout(timer);
+    timer = setTimeout(() => { button.classList.remove("copied"); button.lastElementChild.textContent = said.textContent = ""; }, 2000);
   });
-}
-// Boxes fold up from flat sheets as they come into view.
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const seen = new IntersectionObserver(entries => {
-    entries.filter(entry => entry.isIntersecting).forEach((entry, i) => {
-      seen.unobserve(entry.target);
-      setTimeout(() => entry.target.classList.remove("flat"), 150 + i * 110);
-    });
-  }, { threshold: .35 });
-  for (const scene of document.querySelectorAll(".scene")) {
-    scene.classList.add("flat");
-    seen.observe(scene);
-  }
 }
 </script>
 </html>

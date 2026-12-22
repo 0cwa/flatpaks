@@ -6,12 +6,12 @@ Usage: publish.py SITE_DIR   (needs ostree, flatpak, skopeo and gh; skopeo logge
 An app comes from its own repository's signed Flatpak remote on GitHub Pages, checked against
 keys/<source>.gpg, or from the .flatpak file named by "bundle" in that repository's newest release that has it.
 """
-import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request
-import xml.etree.ElementTree as ET
+import concurrent.futures, json, os, pathlib, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
-OWNER = "0cwa"
+import page
+from page import OWNER, SITE
+
 REGISTRY = "ghcr.io"
-SITE = "https://0cwa.github.io/flatpaks"
 FLATHUB = "https://flathub.org/repo/flathub.flatpakrepo"
 OCI_ARCH = {"x86_64": "amd64", "aarch64": "arm64"}
 here = pathlib.Path(__file__).parent
@@ -133,44 +133,6 @@ def publish_or_keep(app, arch, live):
         raise SystemExit(f"{app['id']} {arch} could not be pulled (see the error above) and is not published yet")
 
 
-def describe(app, labels):
-    text = labels.get("org.freedesktop.appstream.appdata", "<component/>")
-    component = ET.fromstring(text)
-    component = component if component.tag == "component" else component.find("component")
-    plain = lambda tag: next((e.text for e in component.findall(tag) if len(e.attrib) == 0), "") or ""
-    # apps.json names an app whose package has no store description.
-    return {"id": app["id"], "source": app["source"], "name": plain("name") or app.get("name", app["id"]),
-            "summary": plain("summary") or app.get("summary", ""), "arches": app["arches"]}
-
-
-ARROWS = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M7 21V4M2 9l5-5 5 5M17 21V4M12 9l5-5 5 5M2 26h20"/></svg>'
-
-
-def card(app, info, released):
-    e = {key: html.escape(str(value)) for key, value in info.items()}
-    source = f"https://github.com/{OWNER}/{e['source']}"
-    tag, actions = "", ""
-    if released:
-        tag = "Preview" if app.get("branch") == "preview" or app.get("prerelease") else ""
-        actions = (f'<a class="install" href="{e["id"]}.flatpakref" aria-label="Install {e["name"]}">Install</a>\n'
-                   f'<button type="button" aria-describedby="{e["id"]}" data-copy="flatpak install --user --from {SITE}/{e["id"]}.flatpakref">Copy command</button>\n')
-    elif app["arches"]:
-        tag = "Coming soon"
-    else:
-        tag = "Not a Flatpak"
-        actions = f'<a class="install" href="{source}#readme" aria-label="Set up {e["name"]}">Set it up</a>\n'
-    tag = tag and f' <span class="tag">{tag}</span>'
-    return f"""<li>
-<div class="scene" style="--hue: {app['hue']}; --c: .15; --zoom: {app.get('zoom', 1)}"><div class="box"><div class="shadow"></div><div class="side">{ARROWS}</div><div class="top"></div><div class="front"><img src="icons/{next((here / "icons").glob(app["id"] + ".*")).name}" alt=""></div></div></div>
-<div class="about">
-<h3 id="{e['id']}">{e['name']}{tag}</h3>
-<p>{e['summary']}</p>
-<div class="do">{actions}<a href="{source}" aria-label="Source of {e['name']}">Source</a></div>
-</div>
-</li>
-"""
-
-
 def main():
     site = pathlib.Path(sys.argv[1])
     apps = json.loads((here / "apps.json").read_text())
@@ -186,25 +148,17 @@ def main():
     (site / "index/static").write_text(json.dumps(index, indent=1, sort_keys=True))
 
     (site / "0cwa.flatpakrepo").write_text(
-        f"[Flatpak Repo]\nTitle=0cwa's Flatpaks\nUrl=oci+{SITE}\nHomepage=https://github.com/{OWNER}/flatpaks\n"
+        f"[Flatpak Repo]\nTitle=Kaia's Flatpaks\nUrl=oci+{SITE}\nHomepage=https://github.com/{OWNER}/flatpaks\n"
         "Comment=Packaging apps as flatpaks which weren't before.\n")
-    shutil.copytree(here / "icons", site / "icons", dirs_exist_ok=True)
-    shutil.copytree(here / "assets", site / "assets", dirs_exist_ok=True)
-    shelves = {}
+    released = set()
     for app in apps:
-        image = next((i for (a, _), i in zip(jobs, images) if a is app), None)
-        info = describe(app, image["Images"][0]["Labels"] if image else {})
-        if image:
+        if any(image for (a, _), image in zip(jobs, images) if a is app):
+            released.add(app["id"])
             (site / f"{app['id']}.flatpakref").write_text(
-                f"[Flatpak Ref]\nTitle={info['name']}\nName={app['id']}\nBranch={app.get('branch', 'master')}\n"
+                f"[Flatpak Ref]\nTitle={app.get('fullname', app['name'])}\nName={app['id']}\nBranch={app.get('branch', 'master')}\n"
                 f"Url=oci+{SITE}\nSuggestRemoteName=0cwa\nHomepage=https://github.com/{OWNER}/{app['source']}\n"
                 f"RuntimeRepo={FLATHUB}\nIsRuntime=false\n")
-        shelves.setdefault(app["shelf"], []).append(card(app, info, released=bool(image)))
-    page = ""
-    for number, (title, cards) in enumerate(shelves.items()):
-        size = "first" if number == 0 else "short" if len(cards) == 1 else ""
-        page += f'<section class="shelf {size}">\n<h2>{html.escape(title)}</h2>\n<ul>\n{"".join(cards)}</ul>\n</section>\n'
-    (site / "index.html").write_text((here / "index.html.in").read_text().replace("@APPS@", page))
+    page.write(site, apps, released)
 
 
 main()

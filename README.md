@@ -1,10 +1,12 @@
-# 0cwa's Flatpaks
+# Kaia's Flatpaks
 
 Packaging apps as flatpaks which weren't before.
 
 ## Apps
 
 ### Collie
+
+Our own apps.
 
 <table>
 <tr>
@@ -15,13 +17,29 @@ Private messaging and calls. Preview release.<br>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/collie-pack"><img src="icons/im.collie.Pack.png" width="80" height="80" alt=""><br><b>Collie Pack</b></a><br>
-Self-hosted push notifications for Collie, on KDE<br>
+Self-hosted push notifications and relay for Collie<br>
 <sub><code>im.collie.Pack</code></sub>
 </td>
 </tr>
 </table>
 
-### More apps
+### We also work on
+
+<table>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://github.com/0cwa/footy"><img src="icons/computer.footy.app.png" width="80" height="80" alt=""><br><b>Footy</b></a><br>
+Dictation with local speech-to-text<br>
+<sub><code>computer.footy.app</code></sub>
+</td>
+</tr>
+</table>
+
+[**LocalAI for secureblue**](https://github.com/0cwa/LocalAI-SBlue) runs AI models on your own computer, in a locked-down container on [secureblue](https://secureblue.dev). It is not a Flatpak: a script in its repository installs it.
+
+### Community
+
+Unofficial builds of other people's apps.
 
 <table>
 <tr>
@@ -36,40 +54,24 @@ Desktop app for coding agents<br>
 <sub><code>com.t3tools.t3code</code></sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://github.com/0cwa/footy"><img src="icons/computer.footy.app.png" width="80" height="80" alt=""><br><b>Footy</b></a><br>
-Dictation with local speech-to-text<br>
-<sub><code>computer.footy.app</code></sub>
-</td>
-<td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/learnharness-flatpak"><img src="icons/io.github._0cwa.LearnHarness.png" width="80" height="80" alt=""><br><b>LearnHarness</b></a><br>
 Adaptive lessons and a personal knowledge graph<br>
 <sub><code>io.github._0cwa.LearnHarness</code></sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/magda-flatpak"><img src="icons/io.github._0cwa.MAGDA.png" width="80" height="80" alt=""><br><b>MAGDA</b></a><br>
 Digital audio workstation. Unofficial build, preview release.<br>
 <sub><code>io.github._0cwa.MAGDA</code></sub>
 </td>
 </tr>
-</table>
-
-### In maintenance mode
-
-<table>
 <tr>
 <td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/filen-flatpak"><img src="icons/io.filen.Filen.png" width="80" height="80" alt=""><br><b>Filen</b></a><br>
-End-to-end encrypted cloud storage<br>
+End-to-end encrypted cloud storage. In maintenance mode.<br>
 <sub><code>io.filen.Filen</code></sub>
 </td>
 </tr>
 </table>
-
-### For secureblue
-
-[**LocalAI**](https://github.com/0cwa/LocalAI-SBlue) runs AI models on your own computer, in a locked-down container on [secureblue](https://secureblue.dev). It is not a Flatpak: a script in its repository installs it.
 
 ## Install
 
@@ -105,6 +107,16 @@ Add it to `apps.json`, naming the repository that builds it as `source`. That re
 - **A `.flatpak` file in its GitHub releases.** Set `bundle` to the file name, such as `"example-{arch}.flatpak"`. The newest release that has the file is used. Pre-releases count only with `"prerelease": true`.
 - **A signed Flatpak remote on its GitHub Pages.** Save the public signing key as `keys/<source>.gpg`.
 
-With `"soon": true`, an app that has no release yet is shown as coming soon, and becomes installable once it is released. Give such an app a `name` and `summary`. Every app needs a `shelf`, the heading it stands under on the website, and a `hue`, the colour of its box as a number from 0 to 360. `zoom` enlarges an icon that has a wide margin.
+With `"soon": true`, an app that has no release yet is shown as coming soon, and becomes installable once it is released.
+
+The rest describes the app on the website:
+
+- `name` and `summary`: keep the summary to a few words. `fullname` is for an app whose `name` only makes sense under its heading. `note` is a remark beside the name.
+- `group`: the heading it stands under, one of those in `page.py`. `size`: `large`, `medium` or `small`.
+- `colours`: the five colours of its quilt block, taken from its icon: three main ones, an accent that is used sparingly, and the cloth behind the icon.
+- `cut`: any number. Each gives a different block; try a few and keep the best.
+- `zoom`: enlarges an icon that has a wide margin.
+
+`python3 page.py DIRECTORY` writes the page to a directory so you can look at it.
 
 The repository must be public. Save an icon as `icons/<app ID>.png` or `.svg`, add the app to the list above, and open a pull request to have it tested.
