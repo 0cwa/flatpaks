@@ -151,7 +151,7 @@ def card(app, info, released):
     source = f"https://github.com/{OWNER}/{e['source']}"
     tag, actions = "", ""
     if released:
-        tag = "Preview" if app.get("branch") == "preview" else ""
+        tag = "Preview" if app.get("branch") == "preview" or app.get("prerelease") else ""
         actions = (f'<a class="install" href="{e["id"]}.flatpakref" aria-label="Install {e["name"]}">Install</a>\n'
                    f'<button type="button" aria-describedby="{e["id"]}" data-copy="flatpak install --user --from {SITE}/{e["id"]}.flatpakref">Copy command</button>\n')
     elif app["arches"]:

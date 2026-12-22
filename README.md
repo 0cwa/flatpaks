@@ -46,6 +46,13 @@ Adaptive lessons and a personal knowledge graph<br>
 <sub><code>io.github._0cwa.LearnHarness</code></sub>
 </td>
 </tr>
+<tr>
+<td align="center" valign="top" width="25%">
+<a href="https://github.com/0cwa/magda-flatpak"><img src="icons/io.github._0cwa.MAGDA.png" width="80" height="80" alt=""><br><b>MAGDA</b></a><br>
+Digital audio workstation. Unofficial build, preview release.<br>
+<sub><code>io.github._0cwa.MAGDA</code></sub>
+</td>
+</tr>
 </table>
 
 ### In maintenance mode

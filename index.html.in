@@ -35,6 +35,8 @@ header p { grid-column: 1 / -1; margin: 1.25rem 0 0; font-size: clamp(1.2rem, 2.
 .shelf h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.1; letter-spacing: -.025em; }
 .shelf ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 2.5rem; }
 .shelf li { flex: 1 1 17.5rem; min-width: 0; display: flex; flex-direction: column; }
+/* Five boxes stand as three and two, not four and one. */
+.shelf li:first-child:nth-last-child(5), .shelf li:first-child:nth-last-child(5) ~ li { flex-basis: 19rem; }
 .about { flex: 1; display: flex; flex-direction: column; padding: 1.25rem .5rem 0 .25rem; }
 
 /* Each app stands on its own piece of plank; pieces in a row join up. */
