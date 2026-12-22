@@ -6,7 +6,7 @@ Usage: publish.py SITE_DIR   (needs ostree, flatpak, skopeo and gh; skopeo logge
 An app comes from its own repository's signed Flatpak remote on GitHub Pages, checked against
 keys/<source>.gpg, or from the .flatpak file named by "bundle" in that repository's newest release that has it.
 """
-import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
+import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.request
 import xml.etree.ElementTree as ET
 
 OWNER = "0cwa"
@@ -24,13 +24,16 @@ def run(*cmd):
     return done.stdout.strip()
 
 
+class Unreachable(Exception):
+    pass
+
+
 def pull(*args):
-    # GitHub Pages sometimes answers 503 during a large pull. A repeat keeps what already arrived.
-    for wait in (10, 30, 60):
+    for wait in (0, 15, 45):
+        time.sleep(wait)
         if subprocess.run(["ostree", "pull", *args]).returncode == 0:
             return
-        time.sleep(wait)
-    run("ostree", "pull", *args)
+    raise Unreachable
 
 
 def inspect(image, *options):
@@ -44,14 +47,20 @@ def inspect(image, *options):
     raise SystemExit(done.stderr)
 
 
+def image_name(app):
+    # Image names are lowercase and allow only one separator in a row, so io.github._0cwa needs changing.
+    return f"{OWNER}/flatpaks/{app['id'].lower().replace('._', '.')}"
+
+
 def publish(app, arch):
     source, branch = app["source"], app.get("branch", "master")
     ref = f"app/{app['id']}/{arch}/{branch}"
-    # Image names are lowercase and allow only one separator in a row, so io.github._0cwa needs changing.
-    name = f"{OWNER}/flatpaks/{app['id'].lower().replace('._', '.')}"
+    name = image_name(app)
     with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as work:
         repo = f"--repo={work}/repo"
-        run("ostree", "init", repo, "--mode=archive")
+        # Unlike an archive repository, this mode downloads prebuilt deltas. Fetching every file on its own
+        # makes GitHub Pages refuse further requests.
+        run("ostree", "init", repo, "--mode=bare-user-only")
         if "bundle" in app:
             releases = json.loads(run("gh", "api", f"repos/{OWNER}/{source}/releases?per_page=50"))
             release, asset = next((r, a) for r in releases if app.get("prerelease") or not r["prerelease"]
@@ -78,12 +87,27 @@ def publish(app, arch):
             run("skopeo", "copy", "--quiet", "--preserve-digests", f"oci:{work}/image", f"docker://{image}")
             found = inspect(image)
     labels = (inspect(image, "--config")["config"].get("Labels")) or {}
-    if labels.get("org.flatpak.ref") != ref:
-        raise SystemExit(f"{image} is not {ref}")
+    if labels.get("org.flatpak.ref") != ref or "bundle" not in app and labels.get("org.flatpak.commit") != version:
+        raise SystemExit(f"{image} is not {ref} at {version}")
     print(f"{ref}: {found['Digest']}", flush=True)
     return {"Name": name, "Images": [{
         "Tags": ["latest"], "Digest": found["Digest"], "MediaType": "application/vnd.oci.image.manifest.v1+json",
         "OS": "linux", "Architecture": OCI_ARCH[arch], "Labels": labels}]}
+
+
+def publish_or_keep(app, arch):
+    """An app whose repository does not answer stays at the version users already have."""
+    try:
+        return publish(app, arch)
+    except Unreachable:
+        name = image_name(app)
+        with urllib.request.urlopen(f"{SITE}/index/static", timeout=60) as live:
+            for result in json.load(live)["Results"]:
+                for image in result["Images"]:
+                    if result["Name"] == name and image["Architecture"] == OCI_ARCH[arch]:
+                        print(f"::warning::{app['source']} does not answer; keeping the current {app['id']} {arch}")
+                        return {"Name": name, "Images": [image]}
+        raise SystemExit(f"{app['source']} does not answer, and {app['id']} {arch} is not published yet")
 
 
 def describe(app, labels):
@@ -100,7 +124,7 @@ def main():
     apps = json.loads((here / "apps.json").read_text())
     jobs = [(app, arch) for app in apps for arch in app["arches"]]
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        images = list(pool.map(lambda job: publish(*job), jobs))
+        images = list(pool.map(lambda job: publish_or_keep(*job), jobs))
     results = {}
     for image in images:
         results.setdefault(image["Name"], {"Name": image["Name"], "Images": []})["Images"] += image["Images"]

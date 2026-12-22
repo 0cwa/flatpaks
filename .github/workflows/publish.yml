@@ -38,8 +38,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "apps=$(jq -c '[.[] | {id, branch: (.branch // "master")}]' apps.json)" >> "$GITHUB_OUTPUT"
-          curl -sfL https://0cwa.github.io/flatpaks/index/static -o live || true
-          if [ "$GITHUB_EVENT_NAME" != schedule ] || ! cmp -s live site/index/static; then
+          (cd site && find . -type f | sort | xargs sha256sum) > checksums && mv checksums site/
+          curl -sfL https://0cwa.github.io/flatpaks/checksums -o live || true
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || ! cmp -s live site/checksums; then
             echo changed=true >> "$GITHUB_OUTPUT"
           fi
           # GitHub stops schedules after 60 days without commits; this restarts that count.
@@ -69,8 +70,9 @@ jobs:
       - env:
           APP: ${{ matrix.app.id }}
           BRANCH: ${{ matrix.app.branch }}
+        # Flatpak asks for registry access over the session bus.
+        shell: dbus-run-session -- bash -euo pipefail {0}
         run: |
-          set -euo pipefail
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           python3 -m http.server -d site 8000 >/dev/null 2>&1 &
           sleep 1
