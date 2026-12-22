@@ -12,22 +12,17 @@ Private messaging and calls. Preview release.<br>
 <sub><code>io.github._0cwa.CollieDesktop</code></sub>
 </td>
 <td align="center" valign="top" width="33%">
-<a href="https://github.com/0cwa/collie-pack"><img src="icons/dev.collie.Pack.png" width="80" height="80" alt=""><br><b>Collie Pack</b></a><br>
-Self-hosted push notifications for Collie, on KDE<br>
-<sub><code>dev.collie.Pack</code></sub>
-</td>
-<td align="center" valign="top" width="33%">
 <a href="https://github.com/0cwa/bramble-flatpak"><img src="icons/io.github._0cwa.Bramble.png" width="80" height="80" alt=""><br><b>Bramble</b></a><br>
 Offline-first password manager<br>
 <sub><code>io.github._0cwa.Bramble</code></sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="33%">
 <a href="https://github.com/0cwa/filen-flatpak"><img src="icons/io.filen.Filen.png" width="80" height="80" alt=""><br><b>Filen</b></a><br>
 End-to-end encrypted cloud storage<br>
 <sub><code>io.filen.Filen</code></sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="33%">
 <a href="https://github.com/0cwa/footy"><img src="icons/computer.footy.app.png" width="80" height="80" alt=""><br><b>Footy</b></a><br>
 Dictation with local speech-to-text<br>
@@ -38,8 +33,6 @@ Dictation with local speech-to-text<br>
 Adaptive lessons and a personal knowledge graph<br>
 <sub><code>io.github._0cwa.LearnHarness</code></sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="33%">
 <a href="https://github.com/0cwa/t3-flatpak"><img src="icons/com.t3tools.t3code.png" width="80" height="80" alt=""><br><b>T3 Code</b></a><br>
 Desktop app for coding agents<br>

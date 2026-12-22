@@ -1,6 +1,5 @@
 [
   {"id": "io.github._0cwa.CollieDesktop", "source": "Collie-Desktop", "branch": "preview", "arches": ["x86_64"]},
-  {"id": "dev.collie.Pack", "source": "collie-pack", "bundle": "dev.collie.Pack.flatpak", "arches": ["x86_64"]},
   {"id": "io.github._0cwa.Bramble", "source": "bramble-flatpak", "arches": ["x86_64", "aarch64"]},
   {"id": "io.filen.Filen", "source": "filen-flatpak", "arches": ["x86_64", "aarch64"]},
   {"id": "computer.footy.app", "source": "footy", "arches": ["x86_64"]},
