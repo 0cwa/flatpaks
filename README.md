@@ -6,34 +6,39 @@ Packaging apps as flatpaks which weren't before.
 
 <table>
 <tr>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/Collie-Desktop"><img src="icons/io.github._0cwa.CollieDesktop.png" width="80" height="80" alt=""><br><b>Collie Desktop</b></a><br>
 Private messaging and calls. Preview release.<br>
 <sub><code>io.github._0cwa.CollieDesktop</code></sub>
 </td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
+<a href="https://github.com/0cwa/collie-pack"><img src="icons/im.collie.Pack.png" width="80" height="80" alt=""><br><b>Collie Pack</b></a><br>
+Self-hosted push notifications for Collie, on KDE. Coming soon.<br>
+<sub><code>im.collie.Pack</code></sub>
+</td>
+<td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/bramble-flatpak"><img src="icons/io.github._0cwa.Bramble.png" width="80" height="80" alt=""><br><b>Bramble</b></a><br>
 Offline-first password manager<br>
 <sub><code>io.github._0cwa.Bramble</code></sub>
 </td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/filen-flatpak"><img src="icons/io.filen.Filen.png" width="80" height="80" alt=""><br><b>Filen</b></a><br>
 End-to-end encrypted cloud storage<br>
 <sub><code>io.filen.Filen</code></sub>
 </td>
 </tr>
 <tr>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/footy"><img src="icons/computer.footy.app.png" width="80" height="80" alt=""><br><b>Footy</b></a><br>
 Dictation with local speech-to-text<br>
 <sub><code>computer.footy.app</code></sub>
 </td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/learnharness-flatpak"><img src="icons/io.github._0cwa.LearnHarness.png" width="80" height="80" alt=""><br><b>LearnHarness</b></a><br>
 Adaptive lessons and a personal knowledge graph<br>
 <sub><code>io.github._0cwa.LearnHarness</code></sub>
 </td>
-<td align="center" valign="top" width="33%">
+<td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/t3-flatpak"><img src="icons/com.t3tools.t3code.png" width="80" height="80" alt=""><br><b>T3 Code</b></a><br>
 Desktop app for coding agents<br>
 <sub><code>com.t3tools.t3code</code></sub>
@@ -74,5 +79,7 @@ Add it to `apps.json`, naming the repository that builds it as `source`. That re
 
 - **A `.flatpak` file in its GitHub releases.** Set `bundle` to the file name, such as `"example-{arch}.flatpak"`. The newest release that has the file is used. Pre-releases count only with `"prerelease": true`.
 - **A signed Flatpak remote on its GitHub Pages.** Save the public signing key as `keys/<source>.gpg`.
+
+With `"soon": true`, an app that has no release yet is shown as coming soon, and becomes installable once it is released. `hue` is the colour behind its icon on the website, from 0 to 360.
 
 The repository must be public. Save an icon as `icons/<app ID>.png`, add the app to the grid above, and open a pull request to have it tested.

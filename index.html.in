@@ -2,26 +2,90 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Packaging apps as flatpaks which weren't before.">
 <title>0cwa's Flatpaks</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect y='4' width='32' height='24' rx='5' fill='%232f6fdb'/><path d='M12 4h8v11l-2-1.500-2 1.500-2-1.500-2 1.500z' fill='%23bcd5ff'/></svg>">
 <style>
-:root { color-scheme: light dark; --line: light-dark(#d8d8d8, #3a3a3a); --quiet: light-dark(#5a5a5a, #a6a6a6); }
-body { font: 1rem/1.5 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
-h1 { margin-bottom: 0; }
-pre { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; }
-ul { list-style: none; padding: 0; }
-li { display: flex; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
-li img { flex: none; object-fit: contain; }
-h2 { font-size: 1.1rem; margin: 0; }
-li p { margin: 0; }
-.links { color: var(--quiet); }
-.links a { margin-right: .75rem; }
+@font-face { font-family: Familjen; src: url(assets/familjen-grotesk.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#fff, #131519);
+  --ink: light-dark(#14171c, #eef0f3);
+  --quiet: light-dark(#565d68, #a3abb7);
+  --well: light-dark(#eff1f4, #1f2329);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.5 Familjen, system-ui, sans-serif; }
+header, main, footer { width: min(70rem, 100% - 2.5rem); margin-inline: auto; }
+header { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.25rem, 5vw, 3.75rem); }
+h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 6rem); line-height: .95; letter-spacing: -.045em; font-weight: 700; }
+header p { margin: 1.25rem 0 0; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.35; color: var(--quiet); }
+h2, h3, p { text-wrap: balance; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid light-dark(#2f6fdb, #8ab4ff); outline-offset: 3px; }
+
+.apps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3rem 1.5rem; }
+.apps li { flex: 1 1 19rem; min-width: 0; display: flex; flex-direction: column; }
+.apps li:nth-child(-n + 2) { flex-basis: 26rem; }
+.box { position: relative; display: grid; place-items: center; height: 15rem; border-radius: 1.25rem; background: light-dark(oklch(.86 .085 var(--hue)), oklch(.43 .085 var(--hue))); overflow: hidden; }
+.apps li:nth-child(-n + 2) .box { height: 19rem; }
+.box::before { content: ""; position: absolute; top: 0; left: 50%; translate: -50%; width: 4.5rem; height: 2.75rem; background: light-dark(oklch(.78 .1 var(--hue)), oklch(.53 .095 var(--hue)));
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 87.5% 86%, 75% 100%, 62.5% 86%, 50% 100%, 37.5% 86%, 25% 100%, 12.5% 86%, 0 100%); }
+.box img { width: 7rem; height: 7rem; object-fit: contain; margin-top: 1.25rem; }
+.apps li:nth-child(-n + 2) img { width: 9rem; height: 9rem; }
+.name { display: flex; align-items: baseline; gap: .6rem; margin: 1.1rem 0 0; }
+h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; }
+.tag { padding: .1rem .55rem; border-radius: 1rem; background: var(--well); color: var(--quiet); font-size: .875rem; white-space: nowrap; }
+.summary { margin: .25rem 0 0; color: var(--quiet); }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; margin-top: auto; padding-top: 1rem; }
+.do a, .do button { min-height: 2.75rem; display: inline-flex; align-items: center; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; padding: 0; background: none; text-decoration: underline; text-underline-offset: .2em; }
+.do .install { padding: 0 1.25rem; border-radius: .75rem; background: var(--ink); color: var(--ground); font-weight: 600; text-decoration: none; }
+.do .install:hover { background: light-dark(#38404c, #fff); }
+
+.terminal { margin-top: clamp(4rem, 9vw, 7rem); padding: clamp(1.5rem, 4vw, 3rem); border-radius: 1.25rem; background: var(--well); }
+.terminal h2 { font-size: clamp(1.5rem, 3.5vw, 2.125rem); }
+.terminal p { max-width: 38rem; margin: .6rem 0 0; color: var(--quiet); }
+.command { display: flex; align-items: flex-start; gap: 1rem; margin-top: 1.25rem; padding: 1rem 1.15rem; border-radius: .75rem; background: var(--ground); }
+code { flex: 1; min-width: 0; font: .9rem/1.6 ui-monospace, monospace; overflow-wrap: anywhere; }
+code span { display: block; padding-left: 1.5em; text-indent: -1.5em; }
+code span + span { margin-top: .5rem; }
+footer { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; padding: 2.5rem 0 4rem; color: var(--quiet); }
+@media (max-width: 40rem) {
+  .box, .apps li:nth-child(-n + 2) .box { height: 13rem; }
+  .apps li:nth-child(-n + 2) { flex-basis: 19rem; }
+  .apps li:nth-child(-n + 2) img { width: 7rem; height: 7rem; }
+  .command { flex-direction: column; }
+}
 </style>
+<header>
 <h1>0cwa's Flatpaks</h1>
 <p>Packaging apps as flatpaks which weren't before.</p>
-<p>Add the repository once, then install and update any of these apps from it:</p>
-<pre>flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo</pre>
-<ul>
+</header>
+<main>
+<ul class="apps">
 @APPS@</ul>
-<p><a href="https://github.com/0cwa/flatpaks">How this repository works</a></p>
+<section class="terminal">
+<h2>Add the whole repository</h2>
+<p>Installing an app here also adds this repository, so the app updates along with your other Flatpaks. To add it without installing an app, run:</p>
+<div class="command"><code id="add"><span>flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo</span>
+<span>flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo</span></code>
+<button type="button" data-from="add">Copy</button></div>
+</section>
+</main>
+<footer><a href="https://github.com/0cwa/flatpaks">How this repository works</a> <a href="https://github.com/0cwa/flatpaks/issues">Report a problem</a></footer>
+<script>
+for (const button of document.querySelectorAll("button")) {
+  const label = button.textContent;
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy ?? document.getElementById(button.dataset.from).textContent);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Copying failed";
+    }
+    setTimeout(() => { button.textContent = label; }, 2000);
+  });
+}
+</script>
 </html>
