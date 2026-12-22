@@ -1,9 +1,10 @@
 [
-  {"id": "io.github._0cwa.CollieDesktop", "hue": 240, "name": "Collie Desktop", "summary": "Private messaging and calls", "source": "Collie-Desktop", "branch": "preview", "arches": ["x86_64"]},
-  {"id": "im.collie.Pack", "hue": 155, "name": "Collie Pack", "summary": "Self-hosted push notifications for Collie, on KDE", "source": "collie-pack", "bundle": "im.collie.Pack.flatpak", "soon": true, "arches": ["x86_64"]},
-  {"id": "io.github._0cwa.Bramble", "hue": 330, "source": "bramble-flatpak", "arches": ["x86_64", "aarch64"]},
-  {"id": "io.filen.Filen", "hue": 190, "source": "filen-flatpak", "arches": ["x86_64", "aarch64"]},
-  {"id": "computer.footy.app", "hue": 75, "source": "footy", "arches": ["x86_64"]},
-  {"id": "io.github._0cwa.LearnHarness", "hue": 295, "source": "learnharness-flatpak", "arches": ["x86_64"]},
-  {"id": "com.t3tools.t3code", "hue": 25, "source": "t3-flatpak", "arches": ["x86_64"]}
+  {"id": "io.github._0cwa.CollieDesktop", "shelf": "Collie", "hue": 250, "name": "Collie Desktop", "summary": "Private messaging and calls", "source": "Collie-Desktop", "branch": "preview", "arches": ["x86_64"]},
+  {"id": "im.collie.Pack", "shelf": "Collie", "hue": 165, "name": "Collie Pack", "summary": "Self-hosted push notifications for Collie, on KDE", "source": "collie-pack", "bundle": "im.collie.Pack.flatpak", "soon": true, "arches": ["x86_64"]},
+  {"id": "io.github._0cwa.Bramble", "shelf": "More apps", "hue": 345, "source": "bramble-flatpak", "arches": ["x86_64", "aarch64"], "zoom": 1.22},
+  {"id": "com.t3tools.t3code", "shelf": "More apps", "hue": 85, "source": "t3-flatpak", "arches": ["x86_64"]},
+  {"id": "computer.footy.app", "shelf": "More apps", "hue": 210, "source": "footy", "arches": ["x86_64"], "zoom": 1.35},
+  {"id": "io.github._0cwa.LearnHarness", "shelf": "More apps", "hue": 295, "source": "learnharness-flatpak", "arches": ["x86_64"]},
+  {"id": "io.filen.Filen", "shelf": "In maintenance mode", "hue": 190, "source": "filen-flatpak", "arches": ["x86_64", "aarch64"]},
+  {"id": "localai-secureblue", "shelf": "For secureblue", "hue": 25, "name": "LocalAI", "summary": "AI models on your own computer, in a locked-down container. Installed with a script.", "source": "LocalAI-SBlue", "arches": []}
 ]

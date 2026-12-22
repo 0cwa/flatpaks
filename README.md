@@ -4,6 +4,8 @@ Packaging apps as flatpaks which weren't before.
 
 ## Apps
 
+### Collie
+
 <table>
 <tr>
 <td align="center" valign="top" width="25%">
@@ -16,18 +18,23 @@ Private messaging and calls. Preview release.<br>
 Self-hosted push notifications for Collie, on KDE<br>
 <sub><code>im.collie.Pack</code></sub>
 </td>
+</tr>
+</table>
+
+### More apps
+
+<table>
+<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/bramble-flatpak"><img src="icons/io.github._0cwa.Bramble.png" width="80" height="80" alt=""><br><b>Bramble</b></a><br>
 Offline-first password manager<br>
 <sub><code>io.github._0cwa.Bramble</code></sub>
 </td>
 <td align="center" valign="top" width="25%">
-<a href="https://github.com/0cwa/filen-flatpak"><img src="icons/io.filen.Filen.png" width="80" height="80" alt=""><br><b>Filen</b></a><br>
-End-to-end encrypted cloud storage<br>
-<sub><code>io.filen.Filen</code></sub>
+<a href="https://github.com/0cwa/t3-flatpak"><img src="icons/com.t3tools.t3code.png" width="80" height="80" alt=""><br><b>T3 Code</b></a><br>
+Desktop app for coding agents<br>
+<sub><code>com.t3tools.t3code</code></sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/footy"><img src="icons/computer.footy.app.png" width="80" height="80" alt=""><br><b>Footy</b></a><br>
 Dictation with local speech-to-text<br>
@@ -38,13 +45,24 @@ Dictation with local speech-to-text<br>
 Adaptive lessons and a personal knowledge graph<br>
 <sub><code>io.github._0cwa.LearnHarness</code></sub>
 </td>
+</tr>
+</table>
+
+### In maintenance mode
+
+<table>
+<tr>
 <td align="center" valign="top" width="25%">
-<a href="https://github.com/0cwa/t3-flatpak"><img src="icons/com.t3tools.t3code.png" width="80" height="80" alt=""><br><b>T3 Code</b></a><br>
-Desktop app for coding agents<br>
-<sub><code>com.t3tools.t3code</code></sub>
+<a href="https://github.com/0cwa/filen-flatpak"><img src="icons/io.filen.Filen.png" width="80" height="80" alt=""><br><b>Filen</b></a><br>
+End-to-end encrypted cloud storage<br>
+<sub><code>io.filen.Filen</code></sub>
 </td>
 </tr>
 </table>
+
+### For secureblue
+
+[**LocalAI**](https://github.com/0cwa/LocalAI-SBlue) runs AI models on your own computer, in a locked-down container on [secureblue](https://secureblue.dev). It is not a Flatpak: a script in its repository installs it.
 
 ## Install
 
@@ -80,6 +98,6 @@ Add it to `apps.json`, naming the repository that builds it as `source`. That re
 - **A `.flatpak` file in its GitHub releases.** Set `bundle` to the file name, such as `"example-{arch}.flatpak"`. The newest release that has the file is used. Pre-releases count only with `"prerelease": true`.
 - **A signed Flatpak remote on its GitHub Pages.** Save the public signing key as `keys/<source>.gpg`.
 
-With `"soon": true`, an app that has no release yet is shown as coming soon, and becomes installable once it is released. Give such an app a `name` and `summary`. Every app needs a `hue`, the colour behind its icon on the website as a number from 0 to 360.
+With `"soon": true`, an app that has no release yet is shown as coming soon, and becomes installable once it is released. Give such an app a `name` and `summary`. Every app needs a `shelf`, the heading it stands under on the website, and a `hue`, the colour of its box as a number from 0 to 360. `zoom` enlarges an icon that has a wide margin.
 
-The repository must be public. Save an icon as `icons/<app ID>.png`, add the app to the grid above, and open a pull request to have it tested.
+The repository must be public. Save an icon as `icons/<app ID>.png` or `.svg`, add the app to the list above, and open a pull request to have it tested.
