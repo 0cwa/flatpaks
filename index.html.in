@@ -4,70 +4,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Packaging apps as flatpaks which weren't before.">
 <title>0cwa's Flatpaks</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect y='4' width='32' height='24' rx='5' fill='%232f6fdb'/><path d='M12 4h8v11l-2-1.500-2 1.500-2-1.500-2 1.500z' fill='%23bcd5ff'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 10l13-7 13 7-13 7z' fill='%23ffb27a'/><path d='M3 10l13 7v13L3 23z' fill='%23f0682f'/><path d='M29 10l-13 7v13l13-7z' fill='%23b8431a'/></svg>">
 <style>
 @font-face { font-family: Familjen; src: url(assets/familjen-grotesk.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
 :root {
   color-scheme: light dark;
-  --ground: light-dark(#fff, #131519);
-  --ink: light-dark(#14171c, #eef0f3);
-  --quiet: light-dark(#565d68, #a3abb7);
-  --well: light-dark(#eff1f4, #1f2329);
+  --wall: light-dark(#e9ecf2, #14161d);
+  --plank: light-dark(#fbfcfe, #282c38);
+  --edge: light-dark(#c3cad7, #444a5b);
+  --ink: light-dark(#151824, #f0f1f6);
+  --quiet: light-dark(#505868, #a9afbf);
+  --shade: light-dark(#2c365050, #000000b0);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 1.0625rem/1.5 Familjen, system-ui, sans-serif; }
-header, main, footer { width: min(70rem, 100% - 2.5rem); margin-inline: auto; }
-header { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.25rem, 5vw, 3.75rem); }
-h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 6rem); line-height: .95; letter-spacing: -.045em; font-weight: 700; }
-header p { margin: 1.25rem 0 0; font-size: clamp(1.15rem, 2.4vw, 1.5rem); line-height: 1.35; color: var(--quiet); }
-h2, h3, p { text-wrap: balance; }
+html { background: var(--wall); }
+body { margin: 0 auto; max-width: 82rem; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; color: var(--ink); font: 1.0625rem/1.5 Familjen, system-ui, sans-serif; overflow-x: clip; }
 a { color: inherit; text-underline-offset: .2em; }
-:focus-visible { outline: 3px solid light-dark(#2f6fdb, #8ab4ff); outline-offset: 3px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid light-dark(#2f5fe0, #9bb8ff); outline-offset: 4px; border-radius: .25rem; }
 
-.apps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 3rem 1.5rem; }
-.apps li { flex: 1 1 18rem; min-width: 0; display: flex; flex-direction: column; }
-.apps li:nth-child(-n + 2) { flex-basis: calc(50% - .75rem); }
-.box { position: relative; display: grid; place-items: center; height: 15rem; border-radius: 1.25rem; background: light-dark(oklch(.86 .085 var(--hue)), oklch(.43 .085 var(--hue))); overflow: hidden; }
-.apps li:nth-child(-n + 2) .box { height: 19rem; }
-.box::before { content: ""; position: absolute; top: 0; left: 50%; translate: -50%; width: 4.5rem; height: 2.75rem; background: light-dark(oklch(.78 .1 var(--hue)), oklch(.53 .095 var(--hue)));
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 87.5% 86%, 75% 100%, 62.5% 86%, 50% 100%, 37.5% 86%, 25% 100%, 12.5% 86%, 0 100%); }
-.box img { width: 7rem; height: 7rem; object-fit: contain; margin-top: 1.25rem; }
-.apps li:nth-child(-n + 2) img { width: 9rem; height: 9rem; }
-.name { display: flex; align-items: baseline; gap: .6rem; margin: 1.1rem 0 0; }
-h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: -.02em; }
-.tag { padding: .1rem .55rem; border-radius: 1rem; background: var(--well); color: var(--quiet); font-size: .875rem; white-space: nowrap; }
-.summary { margin: .25rem 0 0; color: var(--quiet); }
-.do { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; margin-top: auto; padding-top: 1rem; }
-.do a, .do button { min-height: 2.75rem; display: inline-flex; align-items: center; }
-button { font: inherit; color: inherit; cursor: pointer; border: 0; padding: 0; background: none; text-decoration: underline; text-underline-offset: .2em; }
-.do .install { padding: 0 1.25rem; border-radius: .75rem; background: var(--ink); color: var(--ground); font-weight: 600; text-decoration: none; }
-.do .install:hover { background: light-dark(#38404c, #fff); }
+header { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0 1rem; padding: clamp(1.5rem, 4vw, 3rem) 0 0; }
+h1 { margin: 0; font-size: clamp(3rem, 11.5vw, 9.25rem); line-height: .86; letter-spacing: -.055em; font-weight: 700; }
+header p { grid-column: 1 / -1; margin: 1.25rem 0 0; font-size: clamp(1.2rem, 2.4vw, 1.65rem); line-height: 1.3; color: var(--quiet); text-wrap: balance; }
+.theme { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--plank); }
+.theme svg { width: 1.3rem; }
 
-.terminal { margin-top: clamp(4rem, 9vw, 7rem); padding: clamp(1.5rem, 4vw, 3rem); border-radius: 1.25rem; background: var(--well); }
-.terminal h2 { font-size: clamp(1.5rem, 3.5vw, 2.125rem); }
-.terminal p { max-width: 38rem; margin: .6rem 0 0; color: var(--quiet); }
-.command { display: flex; align-items: flex-start; gap: 1rem; margin-top: 1.25rem; padding: 1rem 1.15rem; border-radius: .75rem; background: var(--ground); }
-code { flex: 1; min-width: 0; font: .9rem/1.6 ui-monospace, monospace; overflow-wrap: anywhere; }
+.shelves { display: flex; flex-wrap: wrap; gap: 0 2.5rem; }
+.shelf { flex: 1 1 100%; min-width: 0; margin-top: clamp(3rem, 6vw, 5rem); }
+.shelf.short { flex: 1 1 20rem; }
+.shelf h2 { margin: 0; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.1; letter-spacing: -.025em; }
+.shelf ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 2.5rem; }
+.shelf li { flex: 1 1 17.5rem; min-width: 0; display: flex; flex-direction: column; }
+.about { flex: 1; display: flex; flex-direction: column; padding: 1.25rem .5rem 0 .25rem; }
+
+/* Each app stands on its own piece of plank; pieces in a row join up. */
+.scene { --w: 9.5rem; --h: 10.5rem; --d: 5rem; position: relative; height: 18rem; perspective: 60rem; perspective-origin: 50% 20%;
+  background: linear-gradient(var(--plank), var(--plank)) bottom / 100% 4rem no-repeat; border-bottom: .85rem solid var(--edge); }
+li:first-child .scene { border-radius: 0 0 0 .5rem; }
+li:last-child .scene { border-radius: 0 0 .5rem 0; }
+li:only-child .scene { border-radius: 0 0 .5rem .5rem; }
+li:nth-child(4n + 2) .scene { --w: 10.5rem; --h: 9rem; --d: 5.5rem; }
+li:nth-child(4n + 3) .scene { --w: 8rem; --h: 11.5rem; --d: 5.5rem; }
+li:nth-child(4n + 4) .scene { --w: 11rem; --h: 8.75rem; --d: 6rem; }
+.first .scene { height: 22rem; }
+.first li:nth-child(odd) .scene { --w: 14.5rem; --h: 14rem; --d: 7rem; }
+.first li:nth-child(even) .scene { --w: 13rem; --h: 12.5rem; --d: 7.5rem; }
+
+.box { position: absolute; bottom: 1.6rem; left: calc(50% - var(--w) / 2 - var(--d) / 4); width: var(--w); height: var(--h);
+  transform-style: preserve-3d; transform-origin: 50% 100%; transform: rotateX(-14deg) rotateY(-32deg); transition: transform .9s cubic-bezier(.3, 1.35, .5, 1); }
+li:hover .box, li:focus-within .box { transform: translateY(-.6rem) rotateX(-10deg) rotateY(-14deg); }
+.box > * { position: absolute; outline: 1px solid transparent; transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.front { inset: 0; display: grid; place-items: center; background: oklch(.74 var(--c) var(--hue)); }
+.side { left: 100%; top: 0; width: var(--d); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: oklch(.54 var(--c) var(--hue)); }
+.top { bottom: 100%; left: 0; width: 100%; height: var(--d); transform-origin: 50% 100%; transform: rotateX(90deg); background: oklch(.86 calc(var(--c) * .7) var(--hue)); }
+.shadow { left: 0; top: 100%; width: 104%; height: var(--d); transform-origin: 50% 0; transform: rotateX(-90deg) translate(-9%, 4%); background: var(--shade); filter: blur(.7rem); }
+.front img { width: 58%; aspect-ratio: 1; object-fit: contain; margin-top: 1.1rem; scale: var(--zoom); filter: drop-shadow(0 .15rem .3rem #0004); }
+/* Packing tape, over the top and down the front. */
+.front::before, .top::before { content: ""; position: absolute; left: 50%; translate: -50%; width: 2.1rem; background: #ffffff59; }
+.top::before { inset-block: 0; }
+.front::before { top: 0; height: 1.5rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 83% 82%, 66% 100%, 50% 82%, 33% 100%, 17% 82%, 0 100%); }
+.side svg { position: absolute; right: .7rem; bottom: .7rem; width: 1.9rem; fill: none; stroke: #ffffffb0; stroke-width: 2.4; }
+
+/* A flat pack, before it is put together. */
+.flat .box { transform: translateY(1rem) scale(.8); }
+.flat .side, .flat .top { transform: none; }
+.flat .shadow { opacity: 0; }
+
+h3 { margin: 0; font-size: 1.6rem; line-height: 1.15; letter-spacing: -.025em; }
+.first h3 { font-size: clamp(1.75rem, 3vw, 2.4rem); }
+.tag { display: inline-block; vertical-align: .22em; margin-left: .35rem; padding: .05rem .55rem; border-radius: 1rem; background: var(--ink); color: var(--wall); font-size: .875rem; line-height: 1.5; font-weight: 500; letter-spacing: 0; }
+.about p { margin: .35rem 0 0; color: var(--quiet); text-wrap: pretty; max-width: 32rem; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .95rem; margin-top: auto; padding-top: .9rem; }
+.do a, .do button { min-height: 2.75rem; display: inline-flex; align-items: center; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.do .install { padding: 0 1.2rem; border-radius: 2rem; background: var(--ink); color: var(--wall); font-weight: 600; text-decoration: none; }
+.do .install:hover { background: light-dark(#2f5fe0, #b9ccff); }
+
+.whole { margin-top: clamp(4rem, 9vw, 7rem); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 3rem; align-items: start; }
+.whole h2 { margin: 0; font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.05; letter-spacing: -.035em; }
+.whole p { margin: .8rem 0 0; color: var(--quiet); max-width: 30rem; }
+.command { padding: 1.25rem 1.4rem .6rem; border-radius: .5rem; background: light-dark(#151824, #0a0b0f); color: #eef0f6; }
+code { font: .875rem/1.6 ui-monospace, monospace; overflow-wrap: anywhere; }
 code span { display: block; padding-left: 1.5em; text-indent: -1.5em; }
-code span + span { margin-top: .5rem; }
-footer { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; padding: 2.5rem 0 4rem; color: var(--quiet); }
-@media (max-width: 40rem) {
-  .box, .apps li:nth-child(-n + 2) .box { height: 13rem; }
-  .apps li:nth-child(-n + 2) { flex-basis: 18rem; }
-  .apps li:nth-child(-n + 2) img { width: 7rem; height: 7rem; }
-  .command { flex-direction: column; }
+code span + span { margin-top: .6rem; }
+.command button { min-height: 2.75rem; text-decoration: underline; text-underline-offset: .25em; }
+footer { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 4rem; color: var(--quiet); }
+@media (max-width: 34rem) {
+  .first .scene { height: 19rem; }
+  .first li:nth-child(n) .scene { --w: 11.5rem; --h: 11rem; --d: 6rem; }
 }
+@media (prefers-reduced-motion: reduce) { .box, .box > * { transition: none; } }
 </style>
+<script>
+const root = document.documentElement;
+const dark = matchMedia("(prefers-color-scheme: dark)");
+try { root.style.colorScheme = localStorage.theme ?? ""; } catch {}
+</script>
 <header>
 <h1>0cwa's Flatpaks</h1>
+<button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
 <p>Packaging apps as flatpaks which weren't before.</p>
 </header>
 <main>
-<ul class="apps">
-@APPS@</ul>
-<section class="terminal">
+<div class="shelves">
+@APPS@</div>
+<section class="whole">
+<div>
 <h2>Add the whole repository</h2>
-<p>Installing an app here also adds this repository, so the app updates along with your other Flatpaks. To add it without installing an app, run:</p>
+<p>Installing an app here also adds this repository, so the app updates along with your other Flatpaks. To add it without installing an app, run this.</p>
+</div>
 <div class="command"><code id="add"><span>flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo</span>
 <span>flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo</span></code>
 <button type="button" data-from="add">Copy</button></div>
@@ -75,7 +119,12 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; padding: 2.5rem 0 4
 </main>
 <footer><a href="https://github.com/0cwa/flatpaks">How this repository works</a> <a href="https://github.com/0cwa/flatpaks/issues">Report a problem</a></footer>
 <script>
-for (const button of document.querySelectorAll("button")) {
+document.querySelector(".theme").addEventListener("click", () => {
+  const next = (root.style.colorScheme || (dark.matches ? "dark" : "light")) === "dark" ? "light" : "dark";
+  root.style.colorScheme = next;
+  try { localStorage.theme = next; } catch {}
+});
+for (const button of document.querySelectorAll("[data-copy], [data-from]")) {
   const label = button.textContent;
   button.addEventListener("click", async () => {
     try {
@@ -86,6 +135,19 @@ for (const button of document.querySelectorAll("button")) {
     }
     setTimeout(() => { button.textContent = label; }, 2000);
   });
+}
+// Boxes fold up from flat sheets as they come into view.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const seen = new IntersectionObserver(entries => {
+    entries.filter(entry => entry.isIntersecting).forEach((entry, i) => {
+      seen.unobserve(entry.target);
+      setTimeout(() => entry.target.classList.remove("flat"), 150 + i * 110);
+    });
+  }, { threshold: .35 });
+  for (const scene of document.querySelectorAll(".scene")) {
+    scene.classList.add("flat");
+    seen.observe(scene);
+  }
 }
 </script>
 </html>

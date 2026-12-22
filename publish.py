@@ -143,19 +143,30 @@ def describe(app, labels):
             "summary": plain("summary") or app.get("summary", ""), "arches": app["arches"]}
 
 
+ARROWS = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M7 21V4M2 9l5-5 5 5M17 21V4M12 9l5-5 5 5M2 26h20"/></svg>'
+
+
 def card(app, info, released):
     e = {key: html.escape(str(value)) for key, value in info.items()}
-    tag = "" if released else "Coming soon"
-    if released and app.get("branch") == "preview":
-        tag = "Preview"
-    tag = tag and f'<span class="tag">{tag}</span>'
-    install = (f'<a class="install" href="{e["id"]}.flatpakref" aria-label="Install {e["name"]}">Install</a>\n'
-               f'<button type="button" aria-describedby="{e["id"]}" data-copy="flatpak install --user --from {SITE}/{e["id"]}.flatpakref">Copy command</button>\n')
+    source = f"https://github.com/{OWNER}/{e['source']}"
+    tag, actions = "", ""
+    if released:
+        tag = "Preview" if app.get("branch") == "preview" else ""
+        actions = (f'<a class="install" href="{e["id"]}.flatpakref" aria-label="Install {e["name"]}">Install</a>\n'
+                   f'<button type="button" aria-describedby="{e["id"]}" data-copy="flatpak install --user --from {SITE}/{e["id"]}.flatpakref">Copy command</button>\n')
+    elif app["arches"]:
+        tag = "Coming soon"
+    else:
+        tag = "Not a Flatpak"
+        actions = f'<a class="install" href="{source}#readme" aria-label="Set up {e["name"]}">Set it up</a>\n'
+    tag = tag and f' <span class="tag">{tag}</span>'
     return f"""<li>
-<div class="box" style="--hue: {app['hue']}"><img src="icons/{e['id']}.png" alt=""></div>
-<div class="name"><h2 id="{e['id']}">{e['name']}</h2>{tag}</div>
-<p class="summary">{e['summary']}</p>
-<div class="do">{install if released else ''}<a href="https://github.com/{OWNER}/{e['source']}" aria-label="Source of {e['name']}">Source</a></div>
+<div class="scene" style="--hue: {app['hue']}; --c: .15; --zoom: {app.get('zoom', 1)}"><div class="box"><div class="shadow"></div><div class="side">{ARROWS}</div><div class="top"></div><div class="front"><img src="icons/{next((here / "icons").glob(app["id"] + ".*")).name}" alt=""></div></div></div>
+<div class="about">
+<h3 id="{e['id']}">{e['name']}{tag}</h3>
+<p>{e['summary']}</p>
+<div class="do">{actions}<a href="{source}" aria-label="Source of {e['name']}">Source</a></div>
+</div>
 </li>
 """
 
@@ -179,17 +190,21 @@ def main():
         "Comment=Packaging apps as flatpaks which weren't before.\n")
     shutil.copytree(here / "icons", site / "icons", dirs_exist_ok=True)
     shutil.copytree(here / "assets", site / "assets", dirs_exist_ok=True)
-    cards = ""
+    shelves = {}
     for app in apps:
-        image = next(i for (a, _), i in zip(jobs, images) if a is app)
+        image = next((i for (a, _), i in zip(jobs, images) if a is app), None)
         info = describe(app, image["Images"][0]["Labels"] if image else {})
         if image:
             (site / f"{app['id']}.flatpakref").write_text(
                 f"[Flatpak Ref]\nTitle={info['name']}\nName={app['id']}\nBranch={app.get('branch', 'master')}\n"
                 f"Url=oci+{SITE}\nSuggestRemoteName=0cwa\nHomepage=https://github.com/{OWNER}/{app['source']}\n"
                 f"RuntimeRepo={FLATHUB}\nIsRuntime=false\n")
-        cards += card(app, info, released=bool(image))
-    (site / "index.html").write_text((here / "index.html.in").read_text().replace("@APPS@", cards))
+        shelves.setdefault(app["shelf"], []).append(card(app, info, released=bool(image)))
+    page = ""
+    for number, (title, cards) in enumerate(shelves.items()):
+        size = "first" if number == 0 else "short" if len(cards) == 1 else ""
+        page += f'<section class="shelf {size}">\n<h2>{html.escape(title)}</h2>\n<ul>\n{"".join(cards)}</ul>\n</section>\n'
+    (site / "index.html").write_text((here / "index.html.in").read_text().replace("@APPS@", page))
 
 
 main()
