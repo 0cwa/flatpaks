@@ -1,0 +1,109 @@
+name: Publish the Flatpak remote
+on:
+  schedule:
+    - cron: '23 * * * *'
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  pull_request:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-${{ github.ref }}
+
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+      apps: ${{ steps.compare.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak ostree skopeo
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
+          python3 publish.py site
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "apps=$(jq -c '[.[] | {id, branch: (.branch // "master")}]' apps.json)" >> "$GITHUB_OUTPUT"
+          curl -sfL https://0cwa.github.io/flatpaks/index/static -o live || true
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || ! cmp -s live site/index/static; then
+            echo changed=true >> "$GITHUB_OUTPUT"
+          fi
+          # GitHub stops schedules after 60 days without commits; this restarts that count.
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/publish.yml/enable"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: site
+
+  # Installs every app from the new index, without a login, before users see it.
+  test:
+    needs: index
+    if: needs.index.outputs.changed
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.index.outputs.apps) }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends flatpak
+      - env:
+          APP: ${{ matrix.app.id }}
+          BRANCH: ${{ matrix.app.branch }}
+        run: |
+          set -euo pipefail
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          python3 -m http.server -d site 8000 >/dev/null 2>&1 &
+          sleep 1
+          sed -i 's|oci+https://0cwa.github.io/flatpaks|oci+http://127.0.0.1:8000|' site/0cwa.flatpakrepo site/*.flatpakref
+          flatpak remote-add --user flathub https://flathub.org/repo/flathub.flatpakrepo
+          flatpak remote-add --user 0cwa site/0cwa.flatpakrepo
+          flatpak remote-ls --user 0cwa --columns=ref,version,download-size
+          flatpak install --user --noninteractive 0cwa "$APP//$BRANCH"
+          flatpak run --command=true "$APP//$BRANCH"
+          flatpak update --user --noninteractive "$APP//$BRANCH"
+          flatpak uninstall --user --noninteractive "$APP//$BRANCH"
+          flatpak remote-delete --user 0cwa
+          # The one-click file adds the remote by itself.
+          flatpak install --user --noninteractive --from "site/$APP.flatpakref"
+          flatpak info --user "$APP//$BRANCH"
+
+  deploy:
+    needs: [index, test]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

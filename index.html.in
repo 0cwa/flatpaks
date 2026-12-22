@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0cwa's Flatpaks</title>
+<style>
+:root { color-scheme: light dark; --line: light-dark(#d8d8d8, #3a3a3a); --quiet: light-dark(#5a5a5a, #a6a6a6); }
+body { font: 1rem/1.5 system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
+h1 { margin-bottom: 0; }
+pre { padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .5rem; overflow-x: auto; }
+ul { list-style: none; padding: 0; }
+li { display: flex; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+li img { flex: none; object-fit: contain; }
+h2 { font-size: 1.1rem; margin: 0; }
+li p { margin: 0; }
+.links { color: var(--quiet); }
+.links a { margin-right: .75rem; }
+</style>
+<h1>0cwa's Flatpaks</h1>
+<p>Packaging apps as flatpaks which weren't before.</p>
+<p>Add the repository once, then install and update any of these apps from it:</p>
+<pre>flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo</pre>
+<ul>
+@APPS@</ul>
+<p><a href="https://github.com/0cwa/flatpaks">How this repository works</a></p>
+</html>
