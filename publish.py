@@ -6,7 +6,7 @@ Usage: publish.py SITE_DIR   (needs ostree, flatpak, skopeo and gh; skopeo logge
 An app comes from its own repository's signed Flatpak remote on GitHub Pages, checked against
 keys/<source>.gpg, or from the .flatpak file named by "bundle" in that repository's newest release that has it.
 """
-import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.request
+import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request
 import xml.etree.ElementTree as ET
 
 OWNER = "0cwa"
@@ -81,6 +81,8 @@ def publish(app, arch):
                     raise SystemExit(f"{asset['name']} does not match its checksum")
                 run("flatpak", "build-import-bundle", "--no-update-summary", f"{work}/repo", f"{work}/{asset['name']}")
             else:
+                # ostree skips the delta when it already has the ref, which the metadata pull above created.
+                run("ostree", "refs", repo, "--delete", f"source:{ref}")
                 pull(repo, "source", ref)
                 run("ostree", "refs", repo, f"--create={ref}", f"source:{ref}")
             run("flatpak", "build-bundle", "--oci", f"--arch={arch}", f"{work}/repo", f"{work}/image", app["id"], branch)
@@ -95,19 +97,29 @@ def publish(app, arch):
         "OS": "linux", "Architecture": OCI_ARCH[arch], "Labels": labels}]}
 
 
-def publish_or_keep(app, arch):
-    """An app whose repository does not answer stays at the version users already have."""
+def live_results():
+    """What the published index lists now; nothing before the first deployment."""
+    try:
+        with urllib.request.urlopen(f"{SITE}/index/static", timeout=60) as live:
+            return json.load(live)["Results"]
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            return []
+        raise
+
+
+def publish_or_keep(app, arch, live):
+    """An app that cannot be pulled from its repository stays at the version users already have."""
     try:
         return publish(app, arch)
     except Unreachable:
         name = image_name(app)
-        with urllib.request.urlopen(f"{SITE}/index/static", timeout=60) as live:
-            for result in json.load(live)["Results"]:
-                for image in result["Images"]:
-                    if result["Name"] == name and image["Architecture"] == OCI_ARCH[arch]:
-                        print(f"::warning::{app['source']} does not answer; keeping the current {app['id']} {arch}")
-                        return {"Name": name, "Images": [image]}
-        raise SystemExit(f"{app['source']} does not answer, and {app['id']} {arch} is not published yet")
+        for result in live:
+            for image in result["Images"]:
+                if result["Name"] == name and image["Architecture"] == OCI_ARCH[arch]:
+                    print(f"::warning::{app['id']} {arch} could not be pulled (see the error above); keeping the current version")
+                    return {"Name": name, "Images": [image]}
+        raise SystemExit(f"{app['id']} {arch} could not be pulled (see the error above) and is not published yet")
 
 
 def describe(app, labels):
@@ -123,8 +135,9 @@ def main():
     site = pathlib.Path(sys.argv[1])
     apps = json.loads((here / "apps.json").read_text())
     jobs = [(app, arch) for app in apps for arch in app["arches"]]
+    live = live_results()  # Before the pulls, after which GitHub Pages may refuse requests.
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
-        images = list(pool.map(lambda job: publish_or_keep(*job), jobs))
+        images = list(pool.map(lambda job: publish_or_keep(*job, live), jobs))
     results = {}
     for image in images:
         results.setdefault(image["Name"], {"Name": image["Name"], "Images": []})["Images"] += image["Images"]
