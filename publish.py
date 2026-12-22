@@ -4,7 +4,7 @@
 Usage: publish.py SITE_DIR   (needs ostree, flatpak, skopeo and gh; skopeo logged in to ghcr.io)
 
 An app comes from its own repository's signed Flatpak remote on GitHub Pages, checked against
-keys/<source>.gpg, or from the .flatpak file named by "bundle" in that repository's newest release.
+keys/<source>.gpg, or from the .flatpak file named by "bundle" in that repository's newest release that has it.
 """
 import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
@@ -43,8 +43,9 @@ def publish(app, arch):
         repo = f"--repo={work}/repo"
         run("ostree", "init", repo, "--mode=archive")
         if "bundle" in app:
-            release = json.loads(run("gh", "api", f"repos/{OWNER}/{source}/releases?per_page=1"))[0]
-            asset = next(a for a in release["assets"] if a["name"] == app["bundle"].format(arch=arch))
+            releases = json.loads(run("gh", "api", f"repos/{OWNER}/{source}/releases?per_page=50"))
+            release, asset = next((r, a) for r in releases if app.get("prerelease") or not r["prerelease"]
+                                  for a in r["assets"] if a["name"] == app["bundle"].format(arch=arch))
             version = asset["digest"].removeprefix("sha256:")
         else:
             run("ostree", "remote", "add", repo, f"--gpg-import={here}/keys/{source}.gpg",

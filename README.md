@@ -12,17 +12,22 @@ Private messaging and calls. Preview release.<br>
 <sub><code>io.github._0cwa.CollieDesktop</code></sub>
 </td>
 <td align="center" valign="top" width="33%">
+<a href="https://github.com/0cwa/collie-pack"><img src="icons/dev.collie.Pack.png" width="80" height="80" alt=""><br><b>Collie Pack</b></a><br>
+Self-hosted push notifications for Collie, on KDE<br>
+<sub><code>dev.collie.Pack</code></sub>
+</td>
+<td align="center" valign="top" width="33%">
 <a href="https://github.com/0cwa/bramble-flatpak"><img src="icons/io.github._0cwa.Bramble.png" width="80" height="80" alt=""><br><b>Bramble</b></a><br>
 Offline-first password manager<br>
 <sub><code>io.github._0cwa.Bramble</code></sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="33%">
 <a href="https://github.com/0cwa/filen-flatpak"><img src="icons/io.filen.Filen.png" width="80" height="80" alt=""><br><b>Filen</b></a><br>
 End-to-end encrypted cloud storage<br>
 <sub><code>io.filen.Filen</code></sub>
 </td>
-</tr>
-<tr>
 <td align="center" valign="top" width="33%">
 <a href="https://github.com/0cwa/footy"><img src="icons/computer.footy.app.png" width="80" height="80" alt=""><br><b>Footy</b></a><br>
 Dictation with local speech-to-text<br>
@@ -33,6 +38,8 @@ Dictation with local speech-to-text<br>
 Adaptive lessons and a personal knowledge graph<br>
 <sub><code>io.github._0cwa.LearnHarness</code></sub>
 </td>
+</tr>
+<tr>
 <td align="center" valign="top" width="33%">
 <a href="https://github.com/0cwa/t3-flatpak"><img src="icons/com.t3tools.t3code.png" width="80" height="80" alt=""><br><b>T3 Code</b></a><br>
 Desktop app for coding agents<br>
@@ -66,13 +73,13 @@ flatpak install --user --reinstall 0cwa io.github._0cwa.Bramble
 
 Each app is built and released in its own repository. Every hour, `publish.py` looks for new versions, copies them to GitHub's container registry, and writes the list Flatpak reads to GitHub Pages. The registry holds the apps because together they exceed the 1 GB limit of a Pages site. A new list goes live only after CI has installed each x86_64 app from it.
 
-Apps are checked against their own repository's signing key, in `keys/`, when they are copied. Flatpak then downloads them over HTTPS and checks them against the checksums in the list; the list itself is not signed.
+When an app is copied, it is checked against its own repository's signing key in `keys/`, or against the checksum GitHub gives for its release file. Flatpak then downloads them over HTTPS and checks them against the checksums in the list; the list itself is not signed.
 
 ## Add an app
 
 Add it to `apps.json`, naming the repository that builds it as `source`. That repository can offer the app in either of two ways:
 
-- **A `.flatpak` file in its GitHub releases.** Set `bundle` to the file name, such as `"example-{arch}.flatpak"`. The newest release is used, pre-releases included.
+- **A `.flatpak` file in its GitHub releases.** Set `bundle` to the file name, such as `"example-{arch}.flatpak"`. The newest release that has the file is used. Pre-releases count only with `"prerelease": true`.
 - **A signed Flatpak remote on its GitHub Pages.** Save the public signing key as `keys/<source>.gpg`.
 
 The repository must be public. Save an icon as `icons/<app ID>.png`, add the app to the grid above, and open a pull request to have it tested.
