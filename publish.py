@@ -38,7 +38,8 @@ def inspect(image, *options):
 def publish(app, arch):
     source, branch = app["source"], app.get("branch", "master")
     ref = f"app/{app['id']}/{arch}/{branch}"
-    name = f"{OWNER}/flatpaks/{app['id'].lower()}"
+    # Image names are lowercase and allow only one separator in a row, so io.github._0cwa needs changing.
+    name = f"{OWNER}/flatpaks/{app['id'].lower().replace('._', '.')}"
     with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as work:
         repo = f"--repo={work}/repo"
         run("ostree", "init", repo, "--mode=archive")
