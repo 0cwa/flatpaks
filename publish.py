@@ -6,7 +6,7 @@ Usage: publish.py SITE_DIR   (needs ostree, flatpak, skopeo and gh; skopeo logge
 An app comes from its own repository's signed Flatpak remote on GitHub Pages, checked against
 keys/<source>.gpg, or from the .flatpak file named by "bundle" in that repository's newest release.
 """
-import concurrent.futures, html, json, os, pathlib, re, subprocess, sys, tempfile
+import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile
 import xml.etree.ElementTree as ET
 
 OWNER = "0cwa"
@@ -81,7 +81,6 @@ def describe(app, labels):
     component = component if component.tag == "component" else component.find("component")
     plain = lambda tag: next((e.text for e in component.findall(tag) if len(e.attrib) == 0), "") or ""
     return {"id": app["id"], "source": app["source"], "name": plain("name") or app["id"], "summary": plain("summary"),
-            "icon": labels.get("org.freedesktop.appstream.icon-128") or labels.get("org.freedesktop.appstream.icon-64", ""),
             "arches": app["arches"]}
 
 
@@ -101,6 +100,7 @@ def main():
     (site / "0cwa.flatpakrepo").write_text(
         f"[Flatpak Repo]\nTitle=0cwa's Flatpaks\nUrl=oci+{SITE}\nHomepage=https://github.com/{OWNER}/flatpaks\n"
         "Comment=Packaging apps as flatpaks which weren't before.\n")
+    shutil.copytree(here / "icons", site / "icons", dirs_exist_ok=True)
     cards = ""
     for app in apps:
         info = describe(app, next(i for (a, _), i in zip(jobs, images) if a is app)["Images"][0]["Labels"])
@@ -109,7 +109,7 @@ def main():
             f"Url=oci+{SITE}\nSuggestRemoteName=0cwa\nHomepage=https://github.com/{OWNER}/{app['source']}\n"
             f"RuntimeRepo={FLATHUB}\nIsRuntime=false\n")
         e = {key: html.escape(str(value)) for key, value in info.items()}
-        cards += (f'<li><img src="{e["icon"]}" alt="" width="56" height="56"><div><h2>{e["name"]}</h2><p>{e["summary"]}</p>'
+        cards += (f'<li><img src="icons/{e["id"]}.png" alt="" width="56" height="56"><div><h2>{e["name"]}</h2><p>{e["summary"]}</p>'
                   f'<p class="links"><a href="{e["id"]}.flatpakref">Install</a> '
                   f'<a href="https://github.com/{OWNER}/{e["source"]}">Source</a> {" and ".join(info["arches"])}</p></div></li>\n')
     (site / "index.html").write_text((here / "index.html.in").read_text().replace("@APPS@", cards))

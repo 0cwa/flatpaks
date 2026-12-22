@@ -2,6 +2,45 @@
 
 Packaging apps as flatpaks which weren't before.
 
+## Apps
+
+<table>
+<tr>
+<td align="center" valign="top" width="33%">
+<a href="https://github.com/0cwa/Collie-Desktop"><img src="icons/io.github._0cwa.CollieDesktop.png" width="80" height="80" alt=""><br><b>Collie Desktop</b></a><br>
+Private messaging and calls. Preview release.<br>
+<sub><code>io.github._0cwa.CollieDesktop</code></sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="https://github.com/0cwa/bramble-flatpak"><img src="icons/io.github._0cwa.Bramble.png" width="80" height="80" alt=""><br><b>Bramble</b></a><br>
+Offline-first password manager<br>
+<sub><code>io.github._0cwa.Bramble</code></sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="https://github.com/0cwa/filen-flatpak"><img src="icons/io.filen.Filen.png" width="80" height="80" alt=""><br><b>Filen</b></a><br>
+End-to-end encrypted cloud storage<br>
+<sub><code>io.filen.Filen</code></sub>
+</td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%">
+<a href="https://github.com/0cwa/footy"><img src="icons/computer.footy.app.png" width="80" height="80" alt=""><br><b>Footy</b></a><br>
+Dictation with local speech-to-text<br>
+<sub><code>computer.footy.app</code></sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="https://github.com/0cwa/learnharness-flatpak"><img src="icons/io.github._0cwa.LearnHarness.png" width="80" height="80" alt=""><br><b>LearnHarness</b></a><br>
+Adaptive lessons and a personal knowledge graph<br>
+<sub><code>io.github._0cwa.LearnHarness</code></sub>
+</td>
+<td align="center" valign="top" width="33%">
+<a href="https://github.com/0cwa/t3-flatpak"><img src="icons/com.t3tools.t3code.png" width="80" height="80" alt=""><br><b>T3 Code</b></a><br>
+Desktop app for coding agents<br>
+<sub><code>com.t3tools.t3code</code></sub>
+</td>
+</tr>
+</table>
+
 ## Install
 
 Add the repository once:
@@ -11,18 +50,9 @@ flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flath
 flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo
 ```
 
-Then install any of these with `flatpak install --user 0cwa <app ID>`, or from [the website](https://0cwa.github.io/flatpaks/). `flatpak update` updates them along with everything else.
+Then install any app by its ID, such as `flatpak install --user 0cwa io.filen.Filen`, or from [the website](https://0cwa.github.io/flatpaks/). `flatpak update` updates them along with everything else.
 
-| App | App ID | Processors | Packaging |
-|---|---|---|---|
-| Bramble | `io.github._0cwa.Bramble` | x86_64, aarch64 | [bramble-flatpak](https://github.com/0cwa/bramble-flatpak) |
-| Collie Desktop (preview) | `io.github._0cwa.CollieDesktop` | x86_64 | [Collie-Desktop](https://github.com/0cwa/Collie-Desktop) |
-| Filen | `io.filen.Filen` | x86_64, aarch64 | [filen-flatpak](https://github.com/0cwa/filen-flatpak) |
-| Footy | `computer.footy.app` | x86_64 | [footy](https://github.com/0cwa/footy) |
-| LearnHarness | `io.github._0cwa.LearnHarness` | x86_64 | [learnharness-flatpak](https://github.com/0cwa/learnharness-flatpak) |
-| T3 Code | `com.t3tools.t3code` | x86_64 | [t3-flatpak](https://github.com/0cwa/t3-flatpak) |
-
-Report a problem in the app's packaging repository.
+All apps run on x86_64. Bramble and Filen also run on aarch64. Report a problem in the app's own repository, linked above.
 
 ### Switch from an app's own repository
 
@@ -34,7 +64,7 @@ flatpak install --user --reinstall 0cwa io.github._0cwa.Bramble
 
 ## How it works
 
-Each app is built and released in its own repository. Every hour, `publish.py` looks for new versions, copies them to GitHub's container registry, and writes the list Flatpak reads to GitHub Pages. The registry holds the apps because together they exceed the 1 GB limit of a Pages site. A new list goes live only after every app in it has been installed from it.
+Each app is built and released in its own repository. Every hour, `publish.py` looks for new versions, copies them to GitHub's container registry, and writes the list Flatpak reads to GitHub Pages. The registry holds the apps because together they exceed the 1 GB limit of a Pages site. A new list goes live only after CI has installed each x86_64 app from it.
 
 Apps are checked against their own repository's signing key, in `keys/`, when they are copied. Flatpak then downloads them over HTTPS and checks them against the checksums in the list; the list itself is not signed.
 
@@ -45,4 +75,4 @@ Add it to `apps.json`, naming the repository that builds it as `source`. That re
 - **A `.flatpak` file in its GitHub releases.** Set `bundle` to the file name, such as `"example-{arch}.flatpak"`. The newest release is used, pre-releases included.
 - **A signed Flatpak remote on its GitHub Pages.** Save the public signing key as `keys/<source>.gpg`.
 
-The repository must be public. Add a row to the table above, and open a pull request to have it tested.
+The repository must be public. Save an icon as `icons/<app ID>.png`, add the app to the grid above, and open a pull request to have it tested.
