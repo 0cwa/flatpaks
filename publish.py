@@ -119,8 +119,8 @@ def publish_or_keep(app, arch, live):
     try:
         return publish(app, arch)
     except Unreleased:
-        if not app.get("soon"):
-            raise
+        if not app.get("soon") or any(result["Name"] == image_name(app) for result in live):
+            raise SystemExit(f"{app['id']} {arch}: no release has its file")
         print(f"{app['id']} is not released yet; the page shows it as coming soon")
         return None
     except Unreachable:
@@ -150,10 +150,10 @@ def card(app, info, released):
         tag = "Preview"
     tag = tag and f'<span class="tag">{tag}</span>'
     install = (f'<a class="install" href="{e["id"]}.flatpakref" aria-label="Install {e["name"]}">Install</a>\n'
-               f'<button type="button" data-copy="flatpak install --user --from {SITE}/{e["id"]}.flatpakref">Copy command</button>\n')
+               f'<button type="button" aria-describedby="{e["id"]}" data-copy="flatpak install --user --from {SITE}/{e["id"]}.flatpakref">Copy command</button>\n')
     return f"""<li>
 <div class="box" style="--hue: {app['hue']}"><img src="icons/{e['id']}.png" alt=""></div>
-<div class="name"><h2>{e['name']}</h2>{tag}</div>
+<div class="name"><h2 id="{e['id']}">{e['name']}</h2>{tag}</div>
 <p class="summary">{e['summary']}</p>
 <div class="do">{install if released else ''}<a href="https://github.com/{OWNER}/{e['source']}" aria-label="Source of {e['name']}">Source</a></div>
 </li>

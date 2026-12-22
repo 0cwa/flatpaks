@@ -13,7 +13,7 @@ Private messaging and calls. Preview release.<br>
 </td>
 <td align="center" valign="top" width="25%">
 <a href="https://github.com/0cwa/collie-pack"><img src="icons/im.collie.Pack.png" width="80" height="80" alt=""><br><b>Collie Pack</b></a><br>
-Self-hosted push notifications for Collie, on KDE. Coming soon.<br>
+Self-hosted push notifications for Collie, on KDE<br>
 <sub><code>im.collie.Pack</code></sub>
 </td>
 <td align="center" valign="top" width="25%">
@@ -80,6 +80,6 @@ Add it to `apps.json`, naming the repository that builds it as `source`. That re
 - **A `.flatpak` file in its GitHub releases.** Set `bundle` to the file name, such as `"example-{arch}.flatpak"`. The newest release that has the file is used. Pre-releases count only with `"prerelease": true`.
 - **A signed Flatpak remote on its GitHub Pages.** Save the public signing key as `keys/<source>.gpg`.
 
-With `"soon": true`, an app that has no release yet is shown as coming soon, and becomes installable once it is released. `hue` is the colour behind its icon on the website, from 0 to 360.
+With `"soon": true`, an app that has no release yet is shown as coming soon, and becomes installable once it is released. Give such an app a `name` and `summary`. Every app needs a `hue`, the colour behind its icon on the website as a number from 0 to 360.
 
 The repository must be public. Save an icon as `icons/<app ID>.png`, add the app to the grid above, and open a pull request to have it tested.
