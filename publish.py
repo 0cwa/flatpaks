@@ -28,6 +28,10 @@ class Unreachable(Exception):
     pass
 
 
+class Unreleased(Exception):
+    pass
+
+
 def pull(*args):
     for wait in (0, 15, 45):
         time.sleep(wait)
@@ -63,8 +67,10 @@ def publish(app, arch):
         run("ostree", "init", repo, "--mode=bare-user-only")
         if "bundle" in app:
             releases = json.loads(run("gh", "api", f"repos/{OWNER}/{source}/releases?per_page=50"))
-            release, asset = next((r, a) for r in releases if app.get("prerelease") or not r["prerelease"]
-                                  for a in r["assets"] if a["name"] == app["bundle"].format(arch=arch))
+            release, asset = next(((r, a) for r in releases if app.get("prerelease") or not r["prerelease"]
+                                   for a in r["assets"] if a["name"] == app["bundle"].format(arch=arch)), (None, None))
+            if not release:
+                raise Unreleased(f"{source} has no release with {app['bundle'].format(arch=arch)}")
             version = asset["digest"].removeprefix("sha256:")
         else:
             run("ostree", "remote", "add", repo, f"--gpg-import={here}/keys/{source}.gpg",
@@ -112,6 +118,11 @@ def publish_or_keep(app, arch, live):
     """An app that cannot be pulled from its repository stays at the version users already have."""
     try:
         return publish(app, arch)
+    except Unreleased:
+        if not app.get("soon") or any(result["Name"] == image_name(app) for result in live):
+            raise SystemExit(f"{app['id']} {arch}: no release has its file")
+        print(f"{app['id']} is not released yet; the page shows it as coming soon")
+        return None
     except Unreachable:
         name = image_name(app)
         for result in live:
@@ -127,8 +138,26 @@ def describe(app, labels):
     component = ET.fromstring(text)
     component = component if component.tag == "component" else component.find("component")
     plain = lambda tag: next((e.text for e in component.findall(tag) if len(e.attrib) == 0), "") or ""
-    return {"id": app["id"], "source": app["source"], "name": plain("name") or app["id"], "summary": plain("summary"),
-            "arches": app["arches"]}
+    # apps.json names an app whose package has no store description.
+    return {"id": app["id"], "source": app["source"], "name": plain("name") or app.get("name", app["id"]),
+            "summary": plain("summary") or app.get("summary", ""), "arches": app["arches"]}
+
+
+def card(app, info, released):
+    e = {key: html.escape(str(value)) for key, value in info.items()}
+    tag = "" if released else "Coming soon"
+    if released and app.get("branch") == "preview":
+        tag = "Preview"
+    tag = tag and f'<span class="tag">{tag}</span>'
+    install = (f'<a class="install" href="{e["id"]}.flatpakref" aria-label="Install {e["name"]}">Install</a>\n'
+               f'<button type="button" aria-describedby="{e["id"]}" data-copy="flatpak install --user --from {SITE}/{e["id"]}.flatpakref">Copy command</button>\n')
+    return f"""<li>
+<div class="box" style="--hue: {app['hue']}"><img src="icons/{e['id']}.png" alt=""></div>
+<div class="name"><h2 id="{e['id']}">{e['name']}</h2>{tag}</div>
+<p class="summary">{e['summary']}</p>
+<div class="do">{install if released else ''}<a href="https://github.com/{OWNER}/{e['source']}" aria-label="Source of {e['name']}">Source</a></div>
+</li>
+"""
 
 
 def main():
@@ -139,7 +168,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         images = list(pool.map(lambda job: publish_or_keep(*job, live), jobs))
     results = {}
-    for image in images:
+    for image in filter(None, images):
         results.setdefault(image["Name"], {"Name": image["Name"], "Images": []})["Images"] += image["Images"]
     (site / "index").mkdir(parents=True, exist_ok=True)
     index = {"Registry": f"https://{REGISTRY}/", "Results": list(results.values())}
@@ -149,17 +178,17 @@ def main():
         f"[Flatpak Repo]\nTitle=0cwa's Flatpaks\nUrl=oci+{SITE}\nHomepage=https://github.com/{OWNER}/flatpaks\n"
         "Comment=Packaging apps as flatpaks which weren't before.\n")
     shutil.copytree(here / "icons", site / "icons", dirs_exist_ok=True)
+    shutil.copytree(here / "assets", site / "assets", dirs_exist_ok=True)
     cards = ""
     for app in apps:
-        info = describe(app, next(i for (a, _), i in zip(jobs, images) if a is app)["Images"][0]["Labels"])
-        (site / f"{app['id']}.flatpakref").write_text(
-            f"[Flatpak Ref]\nTitle={info['name']}\nName={app['id']}\nBranch={app.get('branch', 'master')}\n"
-            f"Url=oci+{SITE}\nSuggestRemoteName=0cwa\nHomepage=https://github.com/{OWNER}/{app['source']}\n"
-            f"RuntimeRepo={FLATHUB}\nIsRuntime=false\n")
-        e = {key: html.escape(str(value)) for key, value in info.items()}
-        cards += (f'<li><img src="icons/{e["id"]}.png" alt="" width="56" height="56"><div><h2>{e["name"]}</h2><p>{e["summary"]}</p>'
-                  f'<p class="links"><a href="{e["id"]}.flatpakref">Install</a> '
-                  f'<a href="https://github.com/{OWNER}/{e["source"]}">Source</a> {" and ".join(info["arches"])}</p></div></li>\n')
+        image = next(i for (a, _), i in zip(jobs, images) if a is app)
+        info = describe(app, image["Images"][0]["Labels"] if image else {})
+        if image:
+            (site / f"{app['id']}.flatpakref").write_text(
+                f"[Flatpak Ref]\nTitle={info['name']}\nName={app['id']}\nBranch={app.get('branch', 'master')}\n"
+                f"Url=oci+{SITE}\nSuggestRemoteName=0cwa\nHomepage=https://github.com/{OWNER}/{app['source']}\n"
+                f"RuntimeRepo={FLATHUB}\nIsRuntime=false\n")
+        cards += card(app, info, released=bool(image))
     (site / "index.html").write_text((here / "index.html.in").read_text().replace("@APPS@", cards))
 
 
