@@ -6,7 +6,7 @@ Usage: publish.py SITE_DIR   (needs ostree, flatpak, skopeo and gh; skopeo logge
 An app comes from its own repository's signed Flatpak remote on GitHub Pages, checked against
 keys/<source>.gpg, or from the .flatpak file named by "bundle" in that repository's newest release that has it.
 """
-import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile
+import concurrent.futures, html, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 import xml.etree.ElementTree as ET
 
 OWNER = "0cwa"
@@ -22,6 +22,15 @@ def run(*cmd):
     if done.returncode:
         raise SystemExit(f"failed: {' '.join(map(str, cmd))}")
     return done.stdout.strip()
+
+
+def pull(*args):
+    # GitHub Pages sometimes answers 503 during a large pull. A repeat keeps what already arrived.
+    for wait in (10, 30, 60):
+        if subprocess.run(["ostree", "pull", *args]).returncode == 0:
+            return
+        time.sleep(wait)
+    run("ostree", "pull", *args)
 
 
 def inspect(image, *options):
@@ -51,7 +60,7 @@ def publish(app, arch):
         else:
             run("ostree", "remote", "add", repo, f"--gpg-import={here}/keys/{source}.gpg",
                 "source", f"https://{OWNER}.github.io/{source}/repo/")
-            run("ostree", "pull", repo, "--commit-metadata-only", "source", ref)
+            pull(repo, "--commit-metadata-only", "source", ref)
             version = run("ostree", "rev-parse", repo, f"source:{ref}")
         image = f"{REGISTRY}/{name}:{arch}-{version[:20]}"
         found = inspect(image)
@@ -63,7 +72,7 @@ def publish(app, arch):
                     raise SystemExit(f"{asset['name']} does not match its checksum")
                 run("flatpak", "build-import-bundle", "--no-update-summary", f"{work}/repo", f"{work}/{asset['name']}")
             else:
-                run("ostree", "pull", repo, "source", ref)
+                pull(repo, "source", ref)
                 run("ostree", "refs", repo, f"--create={ref}", f"source:{ref}")
             run("flatpak", "build-bundle", "--oci", f"--arch={arch}", f"{work}/repo", f"{work}/image", app["id"], branch)
             run("skopeo", "copy", "--quiet", "--preserve-digests", f"oci:{work}/image", f"docker://{image}")
