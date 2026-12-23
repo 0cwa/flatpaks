@@ -4,7 +4,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Packaging apps as flatpaks which weren't before.">
 <title>Kaia's Flatpaks</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='%233a0f22' d='M0 0h8v8H0z'/><path fill='%23f3c91d' d='M4 0l4 4-4 4-4-4z'/><path fill='%23d8456b' d='M4 1.5L6.5 4 4 6.5 1.5 4z'/><path fill='%230f7f7a' d='M4 3l1 1-1 1-1-1z'/></svg>">
+<link rel="canonical" href="https://0cwa.github.io/flatpaks/">
+<link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="assets/favicon.svg" sizes="any" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://0cwa.github.io/flatpaks/">
+<meta property="og:title" content="Kaia's Flatpaks">
+<meta property="og:description" content="Packaging apps as flatpaks which weren't before.">
+<meta property="og:image" content="https://0cwa.github.io/flatpaks/assets/banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kaia's Flatpaks, with the icons of Collie Desktop, Collie Pack, Bramble and T3 Code on quilt blocks">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/kumar-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face { font-family: Kumar; src: url(assets/kumar-one.woff2) format("woff2"); font-display: swap; }

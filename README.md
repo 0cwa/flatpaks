@@ -123,4 +123,6 @@ App stores show what the package says about itself, with two additions:
 
 `python3 page.py DIRECTORY` writes the page to a directory so you can look at it.
 
+`assets/banner.png` is the picture shown when someone shares the website. `python3 banner.py FILE.html` writes the page to take it from, as a 1200x630 screenshot.
+
 The repository must be public. Save an icon as `icons/<app ID>.png` or `.svg`, add the app to the list above, and open a pull request to have it tested.
