@@ -78,7 +78,6 @@ End-to-end encrypted cloud storage. In maintenance mode.<br>
 Add the repository once:
 
 ```sh
-flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo
 ```
 

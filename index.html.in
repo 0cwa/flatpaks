@@ -139,8 +139,7 @@ try { root.style.colorScheme = localStorage.theme ?? ""; } catch {}
 </div>
 <div class="add">
 <a class="button" href="0cwa.flatpakrepo">Add repository</a>
-<button type="button" aria-label="Copy repository command" data-copy="flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo"><span>Copy repository command</span><span></span></button>
+<button type="button" aria-label="Copy repository command" data-copy="flatpak remote-add --user --if-not-exists 0cwa https://0cwa.github.io/flatpaks/0cwa.flatpakrepo"><span>Copy repository command</span><span></span></button>
 <button class="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M21 3v18H3z" fill="currentColor"/></svg></button>
 </div>
 </header>
@@ -162,7 +161,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     let result = "Copied";
     try { await navigator.clipboard.writeText(button.dataset.copy); } catch {
       result = "Copying failed";
-      prompt("Copy this command:", button.dataset.copy.replaceAll("\n", " && "));
+      prompt("Copy this command:", button.dataset.copy);
     }
     button.lastElementChild.textContent = said.textContent = result;
     button.classList.add("copied");
