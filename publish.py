@@ -6,7 +6,9 @@ Usage: publish.py SITE_DIR   (needs ostree, flatpak, skopeo and gh; skopeo logge
 An app comes from its own repository's signed Flatpak remote on GitHub Pages, checked against
 keys/<source>.gpg, or from the .flatpak file named by "bundle" in that repository's newest release that has it.
 """
-import concurrent.futures, json, os, pathlib, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
+import base64, concurrent.futures, configparser, json, os, pathlib, re, struct, subprocess, sys, tempfile, time
+import urllib.error, urllib.request
+import xml.etree.ElementTree as ET
 
 import page
 from page import OWNER, SITE
@@ -103,6 +105,41 @@ def publish(app, arch):
         "OS": "linux", "Architecture": OCI_ARCH[arch], "Labels": labels}]}
 
 
+def store_labels(app, labels):
+    """The labels app stores read: the app's own, with our screenshots, or those in appstream/ if it has none."""
+    appstream, labels = "org.freedesktop.appstream.", dict(labels)
+    if appstream + "appdata" not in labels:
+        ours = here / f"appstream/{app['id']}.xml"
+        if not ours.exists():
+            print(f"::warning::{app['id']} has no store data; add {ours.relative_to(here)}")
+            return labels
+        metadata = configparser.ConfigParser(interpolation=None, strict=False)
+        metadata.read_string(labels["org.flatpak.metadata"])
+        text = ours.read_text()
+        for key, value in (("REF", labels["org.flatpak.ref"]), ("RUNTIME", metadata["Application"]["runtime"]), ("SDK", metadata["Application"]["sdk"])):
+            text = text.replace(f"@{key}@", value)
+        labels[appstream + "appdata"] = text
+    for size in (64, 128):
+        icon = here / f"appstream/{app['id']}-{size}.png"
+        if f"{appstream}icon-{size}" not in labels and icon.exists():
+            labels[f"{appstream}icon-{size}"] = "data:image/png;base64," + base64.b64encode(icon.read_bytes()).decode()
+    if "screenshots" in app:
+        root = ET.fromstring(labels[appstream + "appdata"])
+        component = root.find("component")
+        for old in component.findall("screenshots"):
+            component.remove(old)
+        screenshots = ET.SubElement(component, "screenshots")
+        for name, caption in app["screenshots"].items():
+            path = f"screenshots/{app['id']}/{name}.png"
+            width, height = struct.unpack(">II", (here / path).read_bytes()[16:24])
+            shot = ET.SubElement(screenshots, "screenshot", {} if len(screenshots) else {"type": "default"})
+            ET.SubElement(shot, "caption").text = caption
+            ET.SubElement(shot, "image", type="source", width=str(width), height=str(height)).text = f"{SITE}/{path}"
+        ET.indent(root)
+        labels[appstream + "appdata"] = ET.tostring(root, encoding="unicode", xml_declaration=False)
+    return labels
+
+
 def live_results():
     """What the published index lists now; nothing before the first deployment."""
     try:
@@ -140,8 +177,10 @@ def main():
     live = live_results()  # Before the pulls, after which GitHub Pages may refuse requests.
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         images = list(pool.map(lambda job: publish_or_keep(*job, live), jobs))
-    results = {}
+    results, names = {}, {image_name(app): app for app in apps}
     for image in filter(None, images):
+        for listed in image["Images"]:
+            listed["Labels"] = store_labels(names[image["Name"]], listed["Labels"])
         results.setdefault(image["Name"], {"Name": image["Name"], "Images": []})["Images"] += image["Images"]
     (site / "index").mkdir(parents=True, exist_ok=True)
     index = {"Registry": f"https://{REGISTRY}/", "Results": list(results.values())}

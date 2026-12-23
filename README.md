@@ -116,6 +116,11 @@ The rest describes the app on the website:
 - `cut`: any number. Each gives a different block; try a few and keep the best.
 - `zoom`: enlarges an icon that has a wide margin.
 
+App stores show what the package says about itself, with two additions:
+
+- `screenshots`: the PNG files in `screenshots/<app ID>/`, each with a caption. They replace any the package names. Use made-up data in them.
+- `appstream/`: a description and icons for an app whose package has none.
+
 `python3 page.py DIRECTORY` writes the page to a directory so you can look at it.
 
 The repository must be public. Save an icon as `icons/<app ID>.png` or `.svg`, add the app to the list above, and open a pull request to have it tested.

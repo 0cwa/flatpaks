@@ -82,7 +82,7 @@ def entry(app, released):
 
 def write(site, apps, released):
     """released: the IDs of the apps that can be installed."""
-    for folder in ("icons", "assets"):
+    for folder in ("icons", "assets", "screenshots"):
         shutil.copytree(here / folder, site / folder, dirs_exist_ok=True)
     for app in apps:
         if app["group"] not in GROUPS:
